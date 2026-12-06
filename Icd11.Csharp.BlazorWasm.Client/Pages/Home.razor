@@ -24,7 +24,7 @@
                 <label class="form-label text-nowrap">Search term</label>
             </div>
             <input type="text" class="form-control" placeholder="Enter Icd-11 code .." @bind-value="SearchQuery" />
-            <button type="submit" class="btn btn-primary" onclick="@Search(SearchQuery)">Search</button>
+            <button type="button" class="btn btn-primary" @onclick="async() => await Search(SearchQuery)">Search</button>
 
         </div>
 
@@ -37,7 +37,7 @@
 <div class="card shadow-sm mt-4">
 
     <div class="card-header">
-        Search results (2)
+        Search results (@_searchResults.Length)
     </div>
 
     <div class="table-responsive table-hover table-striped">
@@ -50,15 +50,14 @@
             </thead>
 
             <tbody>
-                <tr>
-                    <td><code>5A11</code></td>
-                    <td>Type 2 Diabetes mellitus</td>
-                </tr>
 
-                <tr>
-                    <td><code>5A10</code></td>
-                    <td>Type 1 Diabetes mellitus</td>
-                </tr>
+                @foreach (var item in _searchResults)
+                {
+                    <tr>
+                        <td><code>@item.Id</code></td>
+                        <td>@item.Title</td>
+                    </tr>
+                }                         
 
             </tbody>
 

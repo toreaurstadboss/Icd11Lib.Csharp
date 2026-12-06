@@ -16,7 +16,7 @@ namespace Icd11.Csharp.Api
 
             var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
                 ?? (builder.Environment.IsDevelopment()
-                    ? ["http://localhost:5263", "https://localhost:7028"]
+                    ? ["http://localhost:6029", "https://localhost:9194"]
                     : []);
             builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
                 policy.WithOrigins(allowedOrigins).WithMethods("GET").AllowAnyHeader()));
