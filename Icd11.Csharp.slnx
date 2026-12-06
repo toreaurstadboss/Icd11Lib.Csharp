@@ -1,2 +1,4 @@
 <Solution>
+  <Project Path="Icd11.Csharp.Api/Icd11.Csharp.Api.csproj" />
+  <Project Path="Icd11.Csharp.BlazorWasm.Client/Icd11.Csharp.BlazorWasm.Client.csproj" />
 </Solution>

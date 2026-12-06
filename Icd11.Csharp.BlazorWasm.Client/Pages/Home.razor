@@ -23,8 +23,8 @@
             <div class="flex-grow-1">
                 <label class="form-label text-nowrap">Search term</label>
             </div>
-            <input type="text" class="form-control" placeholder="Enter Icd-11 code .." />
-            <button type="submit" class="btn btn-primary">Search</button>
+            <input type="text" class="form-control" placeholder="Enter Icd-11 code .." @bind-value="SearchQuery" />
+            <button type="submit" class="btn btn-primary" onclick="@Search(SearchQuery)">Search</button>
 
         </div>
 
@@ -66,4 +66,8 @@
     </div>
 
 </div>
+
+
+
+
 

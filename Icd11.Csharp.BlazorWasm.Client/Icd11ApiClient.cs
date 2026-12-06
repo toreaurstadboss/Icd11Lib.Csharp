@@ -1,0 +1,21 @@
+﻿namespace Icd11.Csharp.BlazorWasm.Client
+{
+
+    public class Icd11ApiClient
+    {
+
+        private readonly HttpClient _httpClient;
+
+        public Icd11ApiClient(HttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
+
+        public async Task<SearchResult[]?> Search(string query)
+        {
+            return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/search?q={query}");
+        }
+
+    }
+
+}
