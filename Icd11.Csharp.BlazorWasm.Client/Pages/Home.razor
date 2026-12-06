@@ -1,0 +1,69 @@
+﻿@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<div class="container py-4">
+
+    <!-- Search panel-->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body border-radius-8 bg-success-subtle">
+
+            <h3 class="card-title">Icd-11 explorer</h3>
+
+            <p class="text-muted mb-4">
+                Search by Icd-11 code or diagnosis description
+            </p>
+        </div>
+    </div>
+
+    <form>
+        <div class="d-flex gap-4 align-items-end">
+
+            <div class="flex-grow-1">
+                <label class="form-label text-nowrap">Search term</label>
+            </div>
+            <input type="text" class="form-control" placeholder="Enter Icd-11 code .." />
+            <button type="submit" class="btn btn-primary">Search</button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Search results table -->
+
+<div class="card shadow-sm mt-4">
+
+    <div class="card-header">
+        Search results (2)
+    </div>
+
+    <div class="table-responsive table-hover table-striped">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:150px;">Code</th>
+                    <th>Title</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td><code>5A11</code></td>
+                    <td>Type 2 Diabetes mellitus</td>
+                </tr>
+
+                <tr>
+                    <td><code>5A10</code></td>
+                    <td>Type 1 Diabetes mellitus</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
