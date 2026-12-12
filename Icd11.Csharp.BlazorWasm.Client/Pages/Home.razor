@@ -17,14 +17,14 @@
         </div>
     </div>
 
-    <form>
+    <form @onsubmit:preventDefault>
         <div class="d-flex gap-4 align-items-end">
 
             <div class="flex-grow-1">
                 <label class="form-label text-nowrap">Search term</label>
             </div>
-            <input type="text" class="form-control" placeholder="Enter Icd-11 code .." @bind-value="SearchQuery" />
-            <button type="button" class="btn btn-primary" @onclick="async() => await Search(SearchQuery)">Search</button>
+            <input type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code .." @bind:event="oninput" @bind="SearchQuery" />
+            <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(SearchQuery)" @onclick="async() => await SearchForIcd(SearchQuery)">Search</button>
 
         </div>
 
@@ -55,7 +55,16 @@
                 {
                     <tr>
                         <td><code>@item.Id</code></td>
-                        <td>@item.Title</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.Title))
+                            {
+                                <span>@((MarkupString)item.Title)</span>
+                            }
+                            else
+                            {
+                                <span>?</span>
+                            }
+                        </td>
                     </tr>
                 }                         
 
@@ -65,8 +74,3 @@
     </div>
 
 </div>
-
-
-
-
-
