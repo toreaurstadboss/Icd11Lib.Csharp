@@ -5,5 +5,6 @@
         public string ClientId { get; init; } = "";
         public string ClientSecret { get; init; } = "";
         public string TokenEndpoint { get; init; } = "https://icd11api.who.int/token";
+        public string ApiBaseUrl { get; init; } = "https://icd11api.who.int/icd11";
     }
 }

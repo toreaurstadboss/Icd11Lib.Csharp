@@ -23,17 +23,17 @@ public class Icd11ApiClient
 
     private SearchResult[] CreateSearchResultResponse(Icd11ReponseEntity? icd11Result)
     {
-        if (icd11Result == null || icd11Result?.destinationEntities?.Any() != true)
+        if (icd11Result == null || icd11Result.DestinationEntities?.Any() != true)
         {
             return Array.Empty<SearchResult>();
         }
 
-        return icd11Result.destinationEntities.Select(c => new SearchResult
+        return icd11Result.DestinationEntities.Select(c => new SearchResult
         {
-            Id = c.theCode,
-            Title = c.title,
-            Chapter = c.chapter,
-            Url = c.id
+            Id = c.TheCode,
+            Title = c.Title,
+            Chapter = c.Chapter,
+            Url = c.Id
         })
         .OrderBy(x => x.Id)
         .ToArray();
