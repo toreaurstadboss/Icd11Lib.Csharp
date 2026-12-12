@@ -34,7 +34,9 @@ public class Icd11ApiClient
             Title = c.title,
             Chapter = c.chapter,
             Url = c.id
-        }).ToArray();
+        })
+        .OrderBy(x => x.Id)
+        .ToArray();
     }
 
     private async Task InitRequest()
