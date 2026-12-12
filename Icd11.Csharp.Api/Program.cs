@@ -32,7 +32,7 @@ namespace Icd11.Csharp.Api
 
             builder.Services.AddHttpClient<Icd11ApiClient>(client =>
             {
-                client.BaseAddress = new Uri("https://id.who.int/icd/release/11/2026-01/mms/");
+                client.BaseAddress = new Uri(builder.Configuration["Icd11:ApiBaseUrl"]!);
             });
 
             var app = builder.Build();
