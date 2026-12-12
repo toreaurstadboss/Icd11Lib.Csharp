@@ -1,14 +1,22 @@
-﻿namespace Icd11.Csharp.Api.Icd11.Models
+﻿using System.Text.Json.Serialization;
+
+namespace Icd11.Csharp.Api.Icd11.Models
 {
-   
     public class SearchResult
     {
-
+        [JsonPropertyName("id")]
         public string? Id { get; set; }
+
+        [JsonPropertyName("title")]
         public string? Title { get; set; }
+
+        [JsonPropertyName("description")]
         public string? Description { get; set; }
+
+        [JsonPropertyName("url")]
         public string? Url { get; set; }
+
+        [JsonPropertyName("chapter")]
         public string? Chapter { get; set; }
     }
-
 }

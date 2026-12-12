@@ -1,26 +1,67 @@
-﻿namespace Icd11.Csharp.Api.Icd11.Models
+﻿using System.Text.Json.Serialization;
+
+namespace Icd11.Csharp.Api.Icd11.Models
 {
     public class DestinationEntity
     {
-        public string id { get; set; }
-        public string title { get; set; }
-        public string stemId { get; set; }
-        public bool isLeaf { get; set; }
-        public int postcoordinationAvailability { get; set; }
-        public bool hasCodingNote { get; set; }
-        public bool hasMaternalChapterLink { get; set; }
-        public bool hasPerinatalChapterLink { get; set; }
-        public List<MatchingPV> matchingPVs { get; set; }
-        public bool propertiesTruncated { get; set; }
-        public bool isResidualOther { get; set; }
-        public bool isResidualUnspecified { get; set; }
-        public string chapter { get; set; }
-        public string theCode { get; set; }
-        public double? score { get; set; }
-        public bool titleIsASearchResult { get; set; }
-        public bool titleIsTopScore { get; set; }
-        public int entityType { get; set; }
-        public bool important { get; set; }
-        public List<string> descendants { get; set; }
+        [JsonPropertyName("id")]
+        public string Id { get; set; }
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
+
+        [JsonPropertyName("stemId")]
+        public string StemId { get; set; }
+
+        [JsonPropertyName("isLeaf")]
+        public bool IsLeaf { get; set; }
+
+        [JsonPropertyName("postcoordinationAvailability")]
+        public int PostcoordinationAvailability { get; set; }
+
+        [JsonPropertyName("hasCodingNote")]
+        public bool HasCodingNote { get; set; }
+
+        [JsonPropertyName("hasMaternalChapterLink")]
+        public bool HasMaternalChapterLink { get; set; }
+
+        [JsonPropertyName("hasPerinatalChapterLink")]
+        public bool HasPerinatalChapterLink { get; set; }
+
+        [JsonPropertyName("matchingPVs")]
+        public List<MatchingPV> MatchingPVs { get; set; }
+
+        [JsonPropertyName("propertiesTruncated")]
+        public bool PropertiesTruncated { get; set; }
+
+        [JsonPropertyName("isResidualOther")]
+        public bool IsResidualOther { get; set; }
+
+        [JsonPropertyName("isResidualUnspecified")]
+        public bool IsResidualUnspecified { get; set; }
+
+        [JsonPropertyName("chapter")]
+        public string Chapter { get; set; }
+
+        [JsonPropertyName("theCode")]
+        public string TheCode { get; set; }
+
+        [JsonPropertyName("score")]
+        public double? Score { get; set; }
+
+        [JsonPropertyName("titleIsASearchResult")]
+        public bool TitleIsASearchResult { get; set; }
+
+        [JsonPropertyName("titleIsTopScore")]
+        public bool TitleIsTopScore { get; set; }
+
+        [JsonPropertyName("entityType")]
+        public int EntityType { get; set; }
+
+        [JsonPropertyName("important")]
+        public bool Important { get; set; }
+
+        [JsonPropertyName("descendants")]
+        public List<string> Descendants { get; set; }
     }
 }
