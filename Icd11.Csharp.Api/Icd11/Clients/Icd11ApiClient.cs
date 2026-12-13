@@ -1,4 +1,5 @@
 ﻿using Icd11.Csharp.Api.Icd11.Models;
+using WHOIcd11RestApi;
 
 namespace Icd11.Csharp.Api.Icd11.Clients;
 
@@ -7,11 +8,13 @@ public class Icd11ApiClient
 
     private HttpClient _httpClient;
     private readonly TokenClient _tokenClient;
+    private readonly WHOIcd11RestClient _whoIcd11Client;
 
-    public Icd11ApiClient(HttpClient httpClient, TokenClient tokenClient)
+    public Icd11ApiClient(HttpClient httpClient, TokenClient tokenClient, WHOIcd11RestClient whoIcd11Client)
     {
         _httpClient = httpClient;
         _tokenClient = tokenClient;
+        this._whoIcd11Client = whoIcd11Client;
     }
 
     public async Task<SearchResult[]?> Search(string query)

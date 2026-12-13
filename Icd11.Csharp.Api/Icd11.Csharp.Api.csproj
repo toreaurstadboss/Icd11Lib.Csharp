@@ -25,7 +25,7 @@
 	<PropertyGroup>
 		<WhoIcd11OpenApiSpecLocation>$(MSBuildProjectDirectory)\Icd11\WHO\OpenApi\who-icd11-openapi-spec-v2.json</WhoIcd11OpenApiSpecLocation>
 		<WhoIcd11ClientClassName>WHOIcd11RestClient</WhoIcd11ClientClassName>
-		<WhoIcd11ClientNamespace>WHOIcd11RestClient</WhoIcd11ClientNamespace>
+		<WhoIcd11ClientNamespace>WHOIcd11RestApi</WhoIcd11ClientNamespace>
 		<WhoIcd11ClientOutputDirectory>$(MSBuildProjectDirectory)\Icd11\WHO\WHOIcd11RestApiClient</WhoIcd11ClientOutputDirectory>
 	</PropertyGroup>
 

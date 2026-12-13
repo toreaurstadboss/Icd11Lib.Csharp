@@ -1,6 +1,8 @@
 ﻿using Icd11.Csharp.Api.Icd11.Api;
 using Icd11.Csharp.Api.Icd11.Clients;
 using Icd11.Csharp.Api.Icd11.Configuration;
+using Microsoft.Extensions.Options;
+using WHOIcd11RestApi;
 
 namespace Icd11.Csharp.Api
 {
@@ -34,6 +36,17 @@ namespace Icd11.Csharp.Api
             {
                 client.BaseAddress = new Uri(builder.Configuration["Icd11:ApiBaseUrl"]!);
             });
+
+            builder.Services.AddHttpClient<WHOIcd11RestClient>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["Icd11:ApiBaseUrl"]!);
+            }).AddTypedClient((httpClient, sp) =>
+            {
+                var options = sp.GetRequiredService<IOptions<Icd11Options>>().Value;
+                return new WHOIcd11RestClient(options.ApiBaseUrl, httpClient);
+
+            });
+             
 
             var app = builder.Build();
 
