@@ -5,13 +5,13 @@ namespace Icd11.Csharp.Api.Icd11.Models
     public class DestinationEntity
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; }
+        public string? Id { get; set; }
 
         [JsonPropertyName("title")]
-        public string Title { get; set; }
+        public string? Title { get; set; }
 
         [JsonPropertyName("stemId")]
-        public string StemId { get; set; }
+        public string? StemId { get; set; }
 
         [JsonPropertyName("isLeaf")]
         public bool IsLeaf { get; set; }
@@ -29,7 +29,7 @@ namespace Icd11.Csharp.Api.Icd11.Models
         public bool HasPerinatalChapterLink { get; set; }
 
         [JsonPropertyName("matchingPVs")]
-        public List<MatchingPV> MatchingPVs { get; set; }
+        public List<MatchingPV>? MatchingPVs { get; set; }
 
         [JsonPropertyName("propertiesTruncated")]
         public bool PropertiesTruncated { get; set; }
@@ -41,10 +41,10 @@ namespace Icd11.Csharp.Api.Icd11.Models
         public bool IsResidualUnspecified { get; set; }
 
         [JsonPropertyName("chapter")]
-        public string Chapter { get; set; }
+        public string? Chapter { get; set; }
 
         [JsonPropertyName("theCode")]
-        public string TheCode { get; set; }
+        public string? TheCode { get; set; }
 
         [JsonPropertyName("score")]
         public double? Score { get; set; }
@@ -62,6 +62,6 @@ namespace Icd11.Csharp.Api.Icd11.Models
         public bool Important { get; set; }
 
         [JsonPropertyName("descendants")]
-        public List<string> Descendants { get; set; }
+        public List<string>? Descendants { get; set; }
     }
 }

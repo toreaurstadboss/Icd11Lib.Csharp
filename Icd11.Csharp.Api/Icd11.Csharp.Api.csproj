@@ -1,15 +1,61 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <UserSecretsId>169edf40-6918-4e30-a725-511631bd304c</UserSecretsId>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<UserSecretsId>169edf40-6918-4e30-a725-511631bd304c</UserSecretsId>
+	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+		<PackageReference Include="Newtonsoft.Json" Version="14.0.1-beta2" />
+		<PackageReference Include="NSwag.MSBuild" Version="14.8.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Icd11\WHO\WHOIcd11RestApiClient\" />
+	  <Folder Include="Icd11\WHO\OpenApi\" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<WhoIcd11OpenApiSpecLocation>$(MSBuildProjectDirectory)\Icd11\WHO\OpenApi\who-icd11-openapi-spec-v2.json</WhoIcd11OpenApiSpecLocation>
+		<WhoIcd11ClientClassName>WHOIcd11RestClient</WhoIcd11ClientClassName>
+		<WhoIcd11ClientNamespace>WHOIcd11RestClient</WhoIcd11ClientNamespace>
+		<WhoIcd11ClientOutputDirectory>$(MSBuildProjectDirectory)\Icd11\WHO\WHOIcd11RestApiClient</WhoIcd11ClientOutputDirectory>
+	</PropertyGroup>
+
+	<!-- NSwag setup - Based upon tutorial onL Learn Microsoft SiteMSDN /  :of generating Rest API client from OpenApi https://learn.microsoft.com/en-us/visualstudio/msbuild/tutorial-rest-api-client-msbuild?view=visualstudio-->
+
+	
+	<Target Name="generateWhoClient" BeforeTargets="CoreCompile" Inputs="$(WhoIcd11OpenApiSpecLocation)" Outputs="$(WhoIcd11ClientOutputDirectory)\$(WhoIcd11ClientClassName).cs">
+		<Exec Command="$(NSwagExe) openapi2csclient /input:$(WhoIcd11OpenApiSpecLocation)  /classname:$(WhoIcd11ClientClassName) /namespace:$(WhoIcd11ClientNamespace) /output:$(WhoIcd11ClientOutputDirectory)\$(WhoIcd11ClientClassName).cs" ConsoleToMSBuild="true">
+			<Output TaskParameter="ConsoleOutput" PropertyName="OutputOfExec" />
+		</Exec>
+	</Target>
+	<Target Name="forceReGenerationOnRebuild" AfterTargets="CoreClean">
+		<Delete Files="$(WhoIcd11ClientOutputDirectory)\$(WhoIcd11ClientClassName).cs"></Delete>
+	</Target>
+
+	<!--<PropertyGroup>
+		<PetOpenApiSpecLocation>petshop-openapi-spec.json</PetOpenApiSpecLocation>
+		<PetClientClassName>PetShopRestClient</PetClientClassName>
+		<PetClientNamespace>PetShopRestClient</PetClientNamespace>
+		<PetClientOutputDirectory>PetShopRestClient</PetClientOutputDirectory>
+	</PropertyGroup>-->
+	
+
+	<!--<Target Name="generatePetClient" BeforeTargets="CoreCompile" Inputs="$(PetOpenApiSpecLocation)" Outputs="$(PetClientOutputDirectory)\$(PetClientClassName).cs">
+		<Exec Command="$(NSwagExe) openapi2csclient /input:$(PetOpenApiSpecLocation)  /classname:$(PetClientClassName) /namespace:$(PetClientNamespace) /output:$(PetClientOutputDirectory)\$(PetClientClassName).cs" ConsoleToMSBuild="true">
+			<Output TaskParameter="ConsoleOutput" PropertyName="OutputOfExec" />
+		</Exec>
+	</Target>
+	<Target Name="forceReGenerationOnRebuild" AfterTargets="CoreClean">
+		<Delete Files="$(PetClientOutputDirectory)\$(PetClientClassName).cs"></Delete>
+	</Target>-->
 
 </Project>

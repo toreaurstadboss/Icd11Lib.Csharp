@@ -5,13 +5,13 @@ namespace Icd11.Csharp.Api.Icd11.Models;
 public class Icd11ReponseEntity
 {
     [JsonPropertyName("destinationEntities")]
-    public List<DestinationEntity> DestinationEntities { get; set; }
+    public List<DestinationEntity>? DestinationEntities { get; set; }
 
     [JsonPropertyName("error")]
     public bool Error { get; set; }
 
     [JsonPropertyName("errorMessage")]
-    public string ErrorMessage { get; set; }
+    public string? ErrorMessage { get; set; }
 
     [JsonPropertyName("resultChopped")]
     public bool ResultChopped { get; set; }
@@ -26,6 +26,6 @@ public class Icd11ReponseEntity
     public Guid UniqueSearchId { get; set; }
 
     [JsonPropertyName("words")]
-    public List<Word> Words { get; set; }
+    public List<Word>? Words { get; set; }
 }
 
