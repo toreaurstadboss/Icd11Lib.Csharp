@@ -16,6 +16,11 @@
             return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/search?q={query}");
         }
 
+        public async Task<SearchResult[]?> Lookup(string query)
+        {
+            return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/lookup?q={query}");
+        }
+
     }
 
 }

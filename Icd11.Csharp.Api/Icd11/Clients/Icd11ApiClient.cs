@@ -1,5 +1,4 @@
 ﻿using Icd11.Csharp.Api.Icd11.Configuration;
-using Icd11.Csharp.Api.Icd11.Models;
 using Icd11.Csharp.Api.Icd11.Models.Icd11;
 using Microsoft.Extensions.Options;
 using WHOIcd11RestApi;
@@ -15,6 +14,45 @@ public class Icd11ApiClient
     {
         _options = options.Value;
         _whoIcd11Client = whoIcd11Client;
+    }
+
+    public async Task<SearchResultItem[]?> Lookup(string query)
+    {
+        var codeInfo = await _whoIcd11Client.GetCodeInfoAsync(
+            linearizationname: _options.LinearizationName,
+            flexiblemode: true,
+            releaseId: _options.ReleaseId,
+            code: query,
+            accept_Language: "en",
+            aPI_Version: "v2",
+            convertToTerminalCodes: false,
+            cancellationToken: CancellationToken.None);
+
+        if (string.IsNullOrWhiteSpace(codeInfo.StemId))
+        {
+            throw new InvalidOperationException("WHO code lookup did not return a stem ID.");
+        }
+
+        var entityId = codeInfo.StemId.TrimEnd('/').Split('/').Last();
+        var entity = await _whoIcd11Client.GetLinearizationEntityAsync(
+            linearizationname: _options.LinearizationName,
+            releaseId: _options.ReleaseId,
+            id: entityId,
+            include: null,
+            aPI_Version: "v2",
+            accept_Language: "en",
+            cancellationToken: CancellationToken.None);
+
+        return
+        [
+            new SearchResultItem
+            {
+                Id = codeInfo.Code,
+                Title = entity.Title?.Value,
+                Description = entity.Definition?.Value,
+                Url = entity.BrowserUrl ?? entity.Id
+            }
+        ];
     }
 
     public async Task<SearchResultItem[]?> Search(string query)

@@ -14,6 +14,13 @@ namespace Icd11.Csharp.Api.Icd11.Api
                 return Results.Ok(result);
             })
             .WithName("SearchConcepts");
+
+            app.MapGet("/api/icd11/lookup", async (string q, Icd11ApiClient icd11Client) =>
+            {
+                var result = await icd11Client.Lookup(q);
+                return Results.Ok(result);
+            })
+           .WithName("LookupConcept");
         }
 
     }
