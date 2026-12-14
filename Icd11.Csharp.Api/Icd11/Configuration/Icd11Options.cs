@@ -6,8 +6,9 @@
         public string ClientId { get; init; } = "";
         public string ClientSecret { get; init; } = "";
         public string TokenEndpoint { get; init; } = "https://icd11api.who.int/token";
-        public string ApiBaseUrl { get; init; } = "https://icd11api.who.int/icd11";
-        public string WhoIcd11ApiBaseUrl { get; init; } = "https://id.who.int/icd/";
+        public string ReleaseId { get; init; } = "";
+        public string WhoIcd11ApiBaseUrl { get; init; } = "https://id.who.int/";
+        public string LinearizationName { get; init; } = "mms";
     }
 
 }

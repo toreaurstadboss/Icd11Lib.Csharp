@@ -18,7 +18,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Icd11\WHO\WHOIcd11RestApiClient\" />
 	  <Folder Include="Icd11\WHO\OpenApi\" />
 	</ItemGroup>
 

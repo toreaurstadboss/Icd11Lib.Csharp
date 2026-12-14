@@ -1,53 +1,59 @@
-﻿using Icd11.Csharp.Api.Icd11.Models;
+﻿using Icd11.Csharp.Api.Icd11.Configuration;
+using Icd11.Csharp.Api.Icd11.Models;
+using Icd11.Csharp.Api.Icd11.Models.Icd11;
+using Microsoft.Extensions.Options;
 using WHOIcd11RestApi;
 
 namespace Icd11.Csharp.Api.Icd11.Clients;
 
 public class Icd11ApiClient
 {
-
-    private HttpClient _httpClient;
-    private readonly TokenClient _tokenClient;
+    private readonly Icd11Options _options;
     private readonly WHOIcd11RestClient _whoIcd11Client;
 
-    public Icd11ApiClient(HttpClient httpClient, TokenClient tokenClient, WHOIcd11RestClient whoIcd11Client)
+    public Icd11ApiClient(IOptions<Icd11Options> options, WHOIcd11RestClient whoIcd11Client)
     {
-        _httpClient = httpClient;
-        _tokenClient = tokenClient;
-        this._whoIcd11Client = whoIcd11Client;
+        _options = options.Value;
+        _whoIcd11Client = whoIcd11Client;
     }
 
-    public async Task<SearchResult[]?> Search(string query)
+    public async Task<SearchResultItem[]?> Search(string query)
     {
-        await InitRequest();
-        var icd11Result = await _httpClient.GetFromJsonAsync<Icd11ReponseEntity>($"search?q={query}");
+        var icd11Result = await _whoIcd11Client.SearchLinearizationGETAsync(
+            linearizationname: _options.LinearizationName,
+            releaseId: _options.ReleaseId,
+            q: query,
+            subtreesFilter: null,
+            subtreeFilterUsesFoundationDescendants: null,
+            includeKeywordResult: null,
+            chapterFilter: null,
+            useFlexisearch: false,
+            flatResults: false,
+            highlightingEnabled: true,
+            medicalCodingMode: true,
+            propertiesToBeSearched: null,
+            aPI_Version: "v2",
+            accept_Language: "en",
+            CancellationToken.None);
+
         return CreateSearchResultResponse(icd11Result);
     }
 
-    private SearchResult[] CreateSearchResultResponse(Icd11ReponseEntity? icd11Result)
+    private SearchResultItem[]? CreateSearchResultResponse(ISearchResult icd11Result)
     {
         if (icd11Result == null || icd11Result.DestinationEntities?.Any() != true)
         {
-            return Array.Empty<SearchResult>();
+            return Array.Empty<SearchResultItem>();
         }
 
-        return icd11Result.DestinationEntities.Select(c => new SearchResult
+        return icd11Result.DestinationEntities.Select(c => new SearchResultItem
         {
             Id = c.TheCode,
             Title = c.Title,
             Chapter = c.Chapter,
             Url = c.Id
         })
-        .OrderBy(x => x.Id)
         .ToArray();
-    }
 
-    private async Task InitRequest()
-    {
-        string? accessToken = await _tokenClient.GetTokenAsync();
-        _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
-        _httpClient.DefaultRequestHeaders.Add("API-Version", "v2");
-        _httpClient.DefaultRequestHeaders.Add("Accept-Language", "en");
     }
-
 }
