@@ -44,6 +44,7 @@
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
+                    <th style="width:100px;">Chapter</th>
                     <th style="width:150px;">Code</th>
                     <th>Title</th>
                 </tr>
@@ -54,6 +55,7 @@
                 @foreach (var item in _searchResults)
                 {
                     <tr>
+                        <td><code>@item.Chapter</code></td>
                         <td><code>@item.Id</code></td>
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.Title))
