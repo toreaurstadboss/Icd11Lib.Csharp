@@ -31,6 +31,20 @@ namespace Icd11.Csharp.Api
             builder.Services.Configure<Icd11Options>(
                 builder.Configuration.GetSection("Icd11"));
 
+            var icd11ClientId = builder.Configuration["Icd11:ClientId"];
+            if (string.IsNullOrWhiteSpace(icd11ClientId))
+            {
+                throw new InvalidOperationException(
+                    "The ICD-11 API ClientId is missing. Register an account at https://icd.who.int/icdapi and add Icd11:ClientId to user secrets.");
+            }
+
+            var icd11ClientSecret = builder.Configuration["Icd11:ClientSecret"];
+            if (string.IsNullOrWhiteSpace(icd11ClientSecret))
+            {
+                throw new InvalidOperationException(
+                    "The ICD-11 API ClientSecret is missing. Register an account at https://icd.who.int/icdapi and add Icd11:ClientSecret to user secrets.");
+            }
+
             builder.Services.AddHttpClient<TokenClient>();
 
             builder.Services.AddTransient<Icd11ApiClient>();
@@ -43,7 +57,7 @@ namespace Icd11.Csharp.Api
             {
                 var options = sp.GetRequiredService<IOptions<Icd11Options>>().Value;
                 return new WHOIcd11RestClient(options.WhoIcd11ApiBaseUrl, httpClient);
-            });             
+            });
 
             var app = builder.Build();
 

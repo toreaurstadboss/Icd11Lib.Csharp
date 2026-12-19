@@ -2,11 +2,11 @@
 
 namespace Icd11.Csharp.Api.Icd11.WHO.WHOIcd11RestApiClient
 {
-    
+
     public class WhoAuthorizationHandler : DelegatingHandler
     {
 
-        private readonly TokenClient _tokenClient; 
+        private readonly TokenClient _tokenClient;
 
         public WhoAuthorizationHandler(TokenClient tokenClient)
         {

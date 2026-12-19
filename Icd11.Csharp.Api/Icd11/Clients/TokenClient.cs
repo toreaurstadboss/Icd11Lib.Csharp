@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace Icd11.Csharp.Api.Icd11.Clients
 {
-   
+
     public class TokenClient
     {
 

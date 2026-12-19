@@ -15,7 +15,7 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
         public Home(Icd11ApiClient icd11ApiClient)
         {
             _icd11ApiClient = icd11ApiClient;
-        }       
+        }
 
         private async Task Handlekeydown(KeyboardEventArgs e)
         {
@@ -47,10 +47,10 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
                 return result?.ToArray() ?? Array.Empty<SearchResult>();
             }
         }
-        
+
         private static readonly Regex MatchesIcd11CodeFormat = new(
             @"^[0-9A-Z][A-Z][0-9A-Z]{2}(?:\.[0-9A-Z]{1,4})?$",
-            RegexOptions.Compiled);    
+            RegexOptions.Compiled);
 
     }
 }
