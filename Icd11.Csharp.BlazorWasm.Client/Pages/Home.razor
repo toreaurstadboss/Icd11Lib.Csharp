@@ -23,7 +23,7 @@
             <div class="flex-grow-1">
                 <label for="search-query" class="form-label text-nowrap">Search term</label>
             </div>
-            <input id="search-query" type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code .." @bind:event="oninput" @bind="SearchQuery" />
+            <input id="search-query" type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code or search via text for codes.." @bind:event="oninput" @bind="SearchQuery" />
             <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(SearchQuery)" @onclick="async() => await SearchForIcd(SearchQuery)">Search</button>
 
         </div>
@@ -37,6 +37,13 @@
         </div>
     }
 
+</div>
+
+<div class="container who-logo-container">
+    <img class="who-logo"
+         src="images/who.svg"
+         alt="World Health Organization logo" />
+         <span class="text-bg-info">ICD-11 MMS is the World Health Organization (WHO) global stanadard : International Classification of Diseases - Mortality and Morbidity Statistics</span>
 </div>
 
 <div class="row g-4 mt-4">

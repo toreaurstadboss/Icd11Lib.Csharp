@@ -143,3 +143,14 @@ code {
     overflow-y: auto;
 }
 
+﻿.who-logo-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.who-logo {
+    width: 96px;
+    height: auto;
+}
+
