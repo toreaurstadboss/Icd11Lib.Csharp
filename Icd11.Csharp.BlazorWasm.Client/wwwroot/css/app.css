@@ -123,3 +123,23 @@ code {
     border-radius: 2px;
 }
 
+.results-table {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+    .results-table thead {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: var(--bs-body-bg);
+    }
+
+.details-panel {
+    position: sticky;
+    top: 1rem;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+

@@ -21,9 +21,9 @@
         <div class="d-flex gap-4 align-items-end">
 
             <div class="flex-grow-1">
-                <label class="form-label text-nowrap">Search term</label>
+                <label for="search-query" class="form-label text-nowrap">Search term</label>
             </div>
-            <input type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code .." @bind:event="oninput" @bind="SearchQuery" />
+            <input id="search-query" type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code .." @bind:event="oninput" @bind="SearchQuery" />
             <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(SearchQuery)" @onclick="async() => await SearchForIcd(SearchQuery)">Search</button>
 
         </div>
@@ -39,47 +39,115 @@
 
 </div>
 
-<!-- Search results table -->
+<div class="row g-4 mt-4">
+    <!-- Search results table -->
+    <div class="col-12 col-lg-7">
+   
+        <div class="card shadow-sm mt-4">
 
-<div class="card shadow-sm mt-4">
+            <div class="card-header">
+                Search results (@SearchResults.Length)
+            </div>
 
-    <div class="card-header">
-        Search results (@_searchResults.Length)
+            <div class="table-responsive table-hover table-striped results-table">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Chapter</th>
+                            <th>Code</th>
+                            <th>Title</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in SearchResults)
+                        {
+                            <tr @onclick="() => SelectResultItem(item)" class="@(SelectedResult == item ? "table-primary" : "")">
+                                <td class="text-muted">@item.Chapter @item.ChapterTitle</td>
+                                <td><span class="text-success fw-bold">@item.Id</span></td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(item.Title))
+                                    {
+                                        <span>@((MarkupString)item.Title)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>?</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
     </div>
 
-    <div class="table-responsive table-hover table-striped">
-        <table class="table table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>Chapter</th>
-                    <th>Code</th>
-                    <th>Title</th>
-                </tr>
-            </thead>
+    <!-- Selected result item details -->
+    <div class="col-12 col-lg-5">
+        @if (SelectedResult == null)
+        {
+            <p class="text-muted">
+                Select a result to view its details.
+            </p>
+        }
+        @if (IsLoadingDetail)
+        {
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading ICD-11 code details...</span>
+            </div>
+        }
+        
+        @if (!string.IsNullOrWhiteSpace(SelectedDetailErrorMessage))
+        {
+            <div class="alert alert-danger mt-4" role="alert">
+                @SelectedDetailErrorMessage
+            </div>
+        }
 
-            <tbody>
+        @if (SelectedResult != null && SelectedDetail != null)
+        {
+            <div class="card shadow-sm mt-4 details-panel">
+                <div class="card-header">
+                    Selected item details
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">@((MarkupString)SelectedResult.Title!)</h5>
+                    <div class="card-text">
+                        <h4>
+                            <code>@SelectedDetail.Id</code>
+                            @SelectedDetail.Title
+                        </h4>
 
-                @foreach (var item in _searchResults)
-                {
-                    <tr>
-                        <td class="text-muted">@item.Chapter @item.ChapterTitle</td>
-                        <td><span class="text-success fw-bold">@item.Id</span></td>
-                        <td>
-                            @if (!string.IsNullOrWhiteSpace(item.Title))
-                            {
-                                <span>@((MarkupString)item.Title)</span>
-                            }
-                            else
-                            {
-                                <span>?</span>
-                            }
-                        </td>
-                    </tr>
-                }                         
+                        <p class="text-muted">
+                            Chapter @SelectedDetail.Chapter:
+                            @SelectedDetail.ChapterTitle
+                        </p>
 
-            </tbody>
+                        @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
+                        {
+                            <h5>Description</h5>
+                            <p>@SelectedDetail.Description</p>
+                        }
 
-        </table>
+                        @if (!string.IsNullOrWhiteSpace(SelectedDetail.LongDescription))
+                        {
+                            <h5>Long description</h5>
+                            <p>@SelectedDetail.LongDescription</p>
+                        }
+
+                    </div>
+                   
+                </div>
+            </div>
+        }
     </div>
+
 
 </div>
+
+

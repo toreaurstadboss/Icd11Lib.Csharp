@@ -16,9 +16,14 @@
             return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/search?q={query}");
         }
 
-        public async Task<SearchResult[]?> Lookup(string query)
+        public async Task<SearchResult[]?> Lookup(string query, string? title = null)
         {
-            return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/lookup?q={query}");
+            var titleParameter = string.IsNullOrWhiteSpace(title)
+                ? string.Empty
+                : $"&title={Uri.EscapeDataString(title)}";
+
+            return await _httpClient.GetFromJsonAsync<SearchResult[]>(
+                $"api/icd11/lookup?q={Uri.EscapeDataString(query)}{titleParameter}");
         }
 
     }

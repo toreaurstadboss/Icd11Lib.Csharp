@@ -13,6 +13,9 @@ namespace Icd11.Csharp.BlazorWasm.Client
         [JsonPropertyName("description")]
         public string? Description { get; set; }
 
+        [JsonPropertyName("longdescription")]
+        public string? LongDescription { get; set; }
+
         [JsonPropertyName("url")]
         public string? Url { get; set; }
 

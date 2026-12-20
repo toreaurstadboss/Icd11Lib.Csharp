@@ -8,15 +8,46 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
     {
         private readonly Icd11ApiClient _icd11ApiClient;
 
-        public SearchResult[] _searchResults { get; set; } = Array.Empty<SearchResult>();
-
-        public string SearchQuery { get; set; } = string.Empty;
-
+        public SearchResult[] SearchResults { get; private set; } = Array.Empty<SearchResult>();
+        public SearchResult? SelectedResult { get; private set; }
+        public SearchResult? SelectedDetail { get; private set; }
+        public bool IsLoadingDetail { get; private set; }
+        public string? SelectedDetailErrorMessage { get; private set; }
+        public string SearchQuery { get; private set; } = string.Empty;
         public string? ErrorMessage { get; private set; }
 
         public Home(Icd11ApiClient icd11ApiClient)
         {
             _icd11ApiClient = icd11ApiClient;
+        }
+
+        private async Task SelectResultItem(SearchResult result)
+        {
+            if (string.IsNullOrWhiteSpace(result.Id))
+            {
+                return;
+            }
+            SelectedResult = result;
+            SelectedDetailErrorMessage = null;
+            SelectedDetail = null; // Clear the details when a new item is selected
+            IsLoadingDetail = true;
+
+            try
+            {
+                var title = string.IsNullOrWhiteSpace(result.Title)
+                    ? null
+                    : Regex.Replace(result.Title, "<.*?>", string.Empty);
+                var details = await _icd11ApiClient.Lookup(result.Id, title);
+                SelectedDetail = details?.FirstOrDefault();
+            }
+            catch (HttpRequestException)
+            {
+                SelectedDetailErrorMessage = "Could not load details for the selected ICD-11 code.";
+            }
+            finally
+            {
+                IsLoadingDetail = false;
+            }
         }
 
         private async Task Handlekeydown(KeyboardEventArgs e)
@@ -44,20 +75,20 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
                     ? await _icd11ApiClient.Lookup(searchQuery)
                     : await _icd11ApiClient.Search(searchQuery);
 
-                _searchResults = result?.ToArray() ?? Array.Empty<SearchResult>();
-                return _searchResults;
+                SearchResults = result?.ToArray() ?? Array.Empty<SearchResult>();
+                return SearchResults;
             }
             catch (InvalidOperationException exception)
             {
-                _searchResults = Array.Empty<SearchResult>();
+                SearchResults = Array.Empty<SearchResult>();
                 ErrorMessage = exception.Message;
-                return _searchResults;
+                return SearchResults;
             }
             catch (HttpRequestException)
             {
-                _searchResults = Array.Empty<SearchResult>();
+                SearchResults = Array.Empty<SearchResult>();
                 ErrorMessage = "The ICD-11 API could not complete the request. Did you enter correct ICD-11 code? Please try again later.";
-                return _searchResults;
+                return SearchResults;
             }
         }
 

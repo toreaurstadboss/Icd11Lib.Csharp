@@ -1,7 +1,6 @@
 ﻿using Icd11.Csharp.Api.Icd11.Configuration;
 using Icd11.Csharp.Api.Icd11.Models.Icd11;
 using Microsoft.Extensions.Options;
-using Newtonsoft.Json.Converters;
 using WHOIcd11RestApi;
 
 namespace Icd11.Csharp.Api.Icd11.Clients;
@@ -17,7 +16,7 @@ public class Icd11ApiClient
         _whoIcd11Client = whoIcd11Client;
     }
 
-    public async Task<SearchResultItem[]?> Lookup(string query)
+    public async Task<SearchResultItem[]?> Lookup(string query, string? title = null)
     {
         try
         {
@@ -36,15 +35,27 @@ public class Icd11ApiClient
                 throw new InvalidOperationException("WHO code lookup did not return a stem ID.");
             }
 
-            var entityId = codeInfo.StemId.TrimEnd('/').Split('/').Last();
-            var entity = await _whoIcd11Client.GetLinearizationEntityAsync(
-                linearizationname: _options.LinearizationName,
-                releaseId: _options.ReleaseId,
-                id: entityId,
-                include: null,
-                aPI_Version: "v2",
-                accept_Language: "en",
-                cancellationToken: CancellationToken.None);
+            var entityId = GetEntityId(codeInfo.StemId);
+            if (entityId == null)
+            {
+                throw new InvalidOperationException("Could not extract entity ID from StemId.");
+            }
+            LinearizationEntity entity;
+
+            try
+            {
+                entity = await GetLinearizationEntity(entityId);
+            }
+            catch (ApiException apiException) when (apiException.StatusCode == 404)
+            {
+                entityId = await FindEntityIdByTitle(codeInfo.Code, title);
+                if (entityId == null)
+                {
+                    throw new InvalidOperationException(
+                        "WHO ICD-11 entity lookup returned 404 and no title was available for fallback search.");
+                }
+                entity = await GetLinearizationEntity(entityId);
+            }
 
             return
             [
@@ -70,6 +81,58 @@ public class Icd11ApiClient
             // Handle other exceptions
             throw new InvalidOperationException($"An error occurred while looking up the ICD-11 code: {ex.Message}", ex);
         }
+    }
+
+    private Task<LinearizationEntity> GetLinearizationEntity(string entityId)
+    {
+        return _whoIcd11Client.GetLinearizationEntityAsync(
+            linearizationname: _options.LinearizationName,
+            releaseId: _options.ReleaseId,
+            id: entityId,
+            include: null,
+            aPI_Version: "v2",
+            accept_Language: "en",
+            cancellationToken: CancellationToken.None);
+    }
+
+    private async Task<string?> FindEntityIdByTitle(string code, string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new InvalidOperationException(
+                "WHO ICD-11 entity lookup returned 404 and no title was available for fallback search.");
+        }
+
+        var searchResult = await SearchByQuery(title);
+        var matchingEntity = searchResult.DestinationEntities?
+            .FirstOrDefault(entity => string.Equals(entity.TheCode, code, StringComparison.OrdinalIgnoreCase))
+            ?? searchResult.DestinationEntities?
+                .FirstOrDefault(entity => string.Equals(entity.Title, title, StringComparison.OrdinalIgnoreCase));
+
+        if (matchingEntity is null || string.IsNullOrWhiteSpace(matchingEntity.Id))
+        {
+            throw new InvalidOperationException(
+                $"WHO ICD-11 search did not return an entity for code '{code}'.");
+        }
+
+        return GetEntityId(matchingEntity.Id);
+    }
+
+    private static string? GetEntityId(string? entityUri)
+    {
+        if (string.IsNullOrWhiteSpace(entityUri))
+        {
+            return null;
+        }
+        var segments = entityUri
+            .TrimEnd('/')
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        var entityId = segments
+            .Reverse()
+            .FirstOrDefault(segment => segment.All(char.IsDigit)); //NOTE: return first numeric segment in the entity Uri from the end , this is the entityId to use. This handles the unspecified ICD-11 codes too, those ending with a character at the end.
+
+        return entityId;
     }
 
     public async Task<SearchResultItem[]?> Search(string query)
@@ -111,7 +174,7 @@ public class Icd11ApiClient
             Id = c.TheCode,
             Title = c.Title,
             Chapter = c.Chapter,
-            ChapterTitle = GetIcd11ChapterName(c.TheCode),
+            ChapterTitle = GetIcd11ChapterName(c.TheCode),           
             Url = c.Id
         })
         .ToArray();
