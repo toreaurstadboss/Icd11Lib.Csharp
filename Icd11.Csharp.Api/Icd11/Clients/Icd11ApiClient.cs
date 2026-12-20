@@ -1,6 +1,7 @@
 ﻿using Icd11.Csharp.Api.Icd11.Configuration;
 using Icd11.Csharp.Api.Icd11.Models.Icd11;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json.Converters;
 using WHOIcd11RestApi;
 
 namespace Icd11.Csharp.Api.Icd11.Clients;
@@ -18,63 +19,84 @@ public class Icd11ApiClient
 
     public async Task<SearchResultItem[]?> Lookup(string query)
     {
-        var codeInfo = await _whoIcd11Client.GetCodeInfoAsync(
-            linearizationname: _options.LinearizationName,
-            flexiblemode: true,
-            releaseId: _options.ReleaseId,
-            code: query,
-            accept_Language: "en",
-            aPI_Version: "v2",
-            convertToTerminalCodes: false,
-            cancellationToken: CancellationToken.None);
-
-        if (string.IsNullOrWhiteSpace(codeInfo.StemId))
+        try
         {
-            throw new InvalidOperationException("WHO code lookup did not return a stem ID.");
-        }
+            var codeInfo = await _whoIcd11Client.GetCodeInfoAsync(
+                linearizationname: _options.LinearizationName,
+                flexiblemode: true,
+                releaseId: _options.ReleaseId,
+                code: query.ToUpper(),
+                accept_Language: "en",
+                aPI_Version: "v2",
+                convertToTerminalCodes: false,
+                cancellationToken: CancellationToken.None);
 
-        var entityId = codeInfo.StemId.TrimEnd('/').Split('/').Last();
-        var entity = await _whoIcd11Client.GetLinearizationEntityAsync(
-            linearizationname: _options.LinearizationName,
-            releaseId: _options.ReleaseId,
-            id: entityId,
-            include: null,
-            aPI_Version: "v2",
-            accept_Language: "en",
-            cancellationToken: CancellationToken.None);
+            if (string.IsNullOrWhiteSpace(codeInfo.StemId))
+            {
+                throw new InvalidOperationException("WHO code lookup did not return a stem ID.");
+            }
 
-        return
-        [
-            new SearchResultItem
+            var entityId = codeInfo.StemId.TrimEnd('/').Split('/').Last();
+            var entity = await _whoIcd11Client.GetLinearizationEntityAsync(
+                linearizationname: _options.LinearizationName,
+                releaseId: _options.ReleaseId,
+                id: entityId,
+                include: null,
+                aPI_Version: "v2",
+                accept_Language: "en",
+                cancellationToken: CancellationToken.None);
+
+            return
+            [
+                new SearchResultItem
             {
                 Id = codeInfo.Code,
-                Title = entity.Title?.Value,
+                Title = entity.Title.Value,
+                Chapter = GetIcd11Chapter(codeInfo.Code),
+                ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
+                Url = entity.Id,
                 Description = entity.Definition?.Value,
-                Url = entity.BrowserUrl ?? entity.Id
+                LongDescription = entity.LongDefinition?.Value
             }
-        ];
+            ];
+        }
+        catch (ApiException apiEx)
+        {
+            // Handle API exceptions (e.g., 404 Not Found, 500 Internal Server Error)
+            throw new InvalidOperationException($"WHO ICD-11 API error: {apiEx.Message}", apiEx);
+        }
+        catch (Exception ex)
+        {
+            // Handle other exceptions
+            throw new InvalidOperationException($"An error occurred while looking up the ICD-11 code: {ex.Message}", ex);
+        }
     }
 
     public async Task<SearchResultItem[]?> Search(string query)
     {
-        var icd11Result = await _whoIcd11Client.SearchLinearizationGETAsync(
-            linearizationname: _options.LinearizationName,
-            releaseId: _options.ReleaseId,
-            q: query,
-            subtreesFilter: null,
-            subtreeFilterUsesFoundationDescendants: null,
-            includeKeywordResult: null,
-            chapterFilter: null,
-            useFlexisearch: false,
-            flatResults: false,
-            highlightingEnabled: true,
-            medicalCodingMode: true,
-            propertiesToBeSearched: null,
-            aPI_Version: "v2",
-            accept_Language: "en",
-            CancellationToken.None);
+        var icd11Result = await SearchByQuery(query.ToUpper());
 
         return CreateSearchResultResponse(icd11Result);
+    }
+
+    private Task<ISearchResult> SearchByQuery(string query)
+    {
+        return _whoIcd11Client.SearchLinearizationGETAsync(
+                    linearizationname: _options.LinearizationName,
+                    releaseId: _options.ReleaseId,
+                    q: query,
+                    subtreesFilter: null,
+                    subtreeFilterUsesFoundationDescendants: null,
+                    includeKeywordResult: null,
+                    chapterFilter: null,
+                    useFlexisearch: false,
+                    flatResults: false,
+                    highlightingEnabled: true,
+                    medicalCodingMode: true,
+                    propertiesToBeSearched: null,
+                    aPI_Version: "v2",
+                    accept_Language: "en",
+                    CancellationToken.None);
     }
 
     private SearchResultItem[]? CreateSearchResultResponse(ISearchResult icd11Result)
@@ -89,9 +111,107 @@ public class Icd11ApiClient
             Id = c.TheCode,
             Title = c.Title,
             Chapter = c.Chapter,
+            ChapterTitle = GetIcd11ChapterName(c.TheCode),
             Url = c.Id
         })
         .ToArray();
-
     }
+
+    /// <summary>
+    /// Looks up the ICD-11 chapter title based on the chapter code. If the chapter code is not found, returns "Unknown Chapter".
+    /// </summary>
+    /// <param name="icd11Code"></param>
+    /// <returns>ICD-11 chapter title</returns>
+    /// <remarks>An overview can be seen in the ICD-11 for Mortality and Morbidity Statistics 2026-01 browser here:
+    ///         https://icd.who.int/browse/2026-01/mms/en</remarks>
+    private static string GetIcd11ChapterName(string icd11Code)
+    {
+        var chapterCode = GetIcd11Chapter(icd11Code);
+        if (_icd11Chapters.TryGetValue(chapterCode, out var chapterName))
+        {
+            return chapterName;
+        }
+
+        return "Unknown Chapter";
+    }
+
+    /// <summary>
+    /// The Icd-11 chapter is the numeric prefix or 'V' or 'X'
+    /// 'V' Supplementary section for functioning assesments
+    /// 'X' Extension codes
+    /// </summary>
+    /// <param name="icd11Code"></param>
+    /// <returns>Icd-11 chapter if retrieved from icd11Code</returns>
+    private static string GetIcd11Chapter(string icd11Code)
+    {
+        if (string.IsNullOrWhiteSpace(icd11Code))
+        {
+            return string.Empty;
+        }
+
+        var firstCharacter = char.ToUpperInvariant(icd11Code[0]);
+        if (firstCharacter is 'V' or 'X')
+        {
+            return firstCharacter.ToString();
+        }
+
+        // Determine the chapter based on the first character of the ICD-11 code
+        // The chapter is determined by the first character of the ICD-11 code, which can be a letter or a digit. The mapping is as follows:
+        // First character 0-10 : Chapter 01-10
+        // First character 'A'-'H' : Chapter 10-17
+        // First character 'J'-'N' : Chapter 18-22
+        // First character 'P'-'S' : Chapter 23-26  
+
+        var letterChapter = firstCharacter switch
+        {
+            >= 'A' and <= 'H' => firstCharacter - 'A' + 10,
+            >= 'J' and <= 'N' => firstCharacter - 'A' + 9,
+            >= 'P' and <= 'S' => firstCharacter - 'A' + 8,
+            _ => 0
+        };
+
+
+
+        if (letterChapter > 0)
+        {
+            return letterChapter.ToString("00");
+        }
+
+        string numericPrefix = new string(icd11Code.TakeWhile(char.IsDigit).ToArray());
+        return numericPrefix.PadLeft(2, '0');
+    }
+
+
+
+    private static Dictionary<string, string> _icd11Chapters = new Dictionary<string, string>{
+        { "01", "Certain infectious or parasitic diseases" },
+        { "02", "Neoplasms" },
+        { "03", "Diseases of the blood or blood-forming organs" },
+        { "04", "Diseases of the immune system" },
+        { "05", "Endocrine, nutritional or metabolic diseases" },
+        { "06", "Mental, behavioural or neurodevelopmental disorders" },
+        { "07", "Sleep-wake disorders" },
+        { "08", "Diseases of the nervous system" },
+        { "09", "Diseases of the visual system" },
+        { "10", "Diseases of the ear or mastoid process" },
+        { "11", "Diseases of the circulatory system" },
+        { "12", "Diseases of the respiratory system" },
+        { "13", "Diseases of the digestive system" },
+        { "14", "Diseases of the skin" },
+        { "15", "Diseases of the musculoskeletal system or connective tissue" },
+        { "16", "Diseases of the genitourinary system" },
+        { "17", "Conditions related to sexual health" },
+        { "18", "Pregnancy, childbirth or the puerperium" },
+        { "19", "Certain conditions originating in the perinatal period" },
+        { "20", "Developmental anomalies" },
+        { "21", "Symptoms, signs or clinical findings, not elsewhere classified" },
+        { "22", "Injury, poisoning or certain other consequences of external causes" },
+        { "23", "External causes of morbidity or mortality" },
+        { "24", "Factors influencing health status or contact with health services" },
+        { "25", "Codes for special purposes" },
+        { "26", "Supplementary Chapter Traditional Medicine Conditions" },
+        { "V", "Supplementary section for functioning assessment" },
+        { "X", "Extension Codes" }
+    };
+
 }

@@ -18,6 +18,10 @@ namespace Icd11.Csharp.BlazorWasm.Client
 
         [JsonPropertyName("chapter")]
         public string? Chapter { get; set; }
+
+        [JsonPropertyName("chaptertitle")]
+        public string? ChapterTitle { get; set; }
+
     }
 
 }

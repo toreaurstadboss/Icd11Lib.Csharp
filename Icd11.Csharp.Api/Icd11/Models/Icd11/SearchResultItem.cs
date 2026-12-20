@@ -10,9 +10,13 @@
 
         public string? Description { get; set; }
 
+        public string? LongDescription { get; set; }
+
         public string? Url { get; set; }
 
         public string? Chapter { get; set; }
+
+        public string? ChapterTitle { get; set; }
 
     }
 
