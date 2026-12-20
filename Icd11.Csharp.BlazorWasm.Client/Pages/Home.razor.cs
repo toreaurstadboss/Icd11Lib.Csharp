@@ -12,6 +12,8 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
 
         public string SearchQuery { get; set; } = string.Empty;
 
+        public string? ErrorMessage { get; private set; }
+
         public Home(Icd11ApiClient icd11ApiClient)
         {
             _icd11ApiClient = icd11ApiClient;
@@ -34,22 +36,33 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
 
         private async Task<SearchResult[]> SearchForIcd(string searchQuery)
         {
-            if (MatchesIcd11CodeFormat.IsMatch(searchQuery))
+            ErrorMessage = null;
+
+            try
             {
-                var result = await _icd11ApiClient.Lookup(searchQuery);
+                var result = MatchesIcd11CodeFormat.IsMatch(searchQuery)
+                    ? await _icd11ApiClient.Lookup(searchQuery)
+                    : await _icd11ApiClient.Search(searchQuery);
+
                 _searchResults = result?.ToArray() ?? Array.Empty<SearchResult>();
-                return result?.ToArray() ?? Array.Empty<SearchResult>();
+                return _searchResults;
             }
-            else
+            catch (InvalidOperationException exception)
             {
-                var result = await _icd11ApiClient.Search(searchQuery);
-                _searchResults = result?.ToArray() ?? Array.Empty<SearchResult>();
-                return result?.ToArray() ?? Array.Empty<SearchResult>();
+                _searchResults = Array.Empty<SearchResult>();
+                ErrorMessage = exception.Message;
+                return _searchResults;
+            }
+            catch (HttpRequestException)
+            {
+                _searchResults = Array.Empty<SearchResult>();
+                ErrorMessage = "The ICD-11 API could not complete the request. Did you enter correct ICD-11 code? Please try again later.";
+                return _searchResults;
             }
         }
 
         private static readonly Regex MatchesIcd11CodeFormat = new(
-            @"^[0-9A-Z][A-Z][0-9A-Z]{2}(?:\.[0-9A-Z]{1,4})?$",
+            @"^[0-9A-z][A-z][0-9A-z]{2}(?:\.[0-9A-z]{1,4})?$",
             RegexOptions.Compiled);
 
     }
