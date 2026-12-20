@@ -20,6 +20,8 @@
 
         public bool HasMaternalChapterLink { get; set; }
 
+        public bool HasPerinatalChapterLink { get; set; }
+
         public double Score { get; set; }
 
     }

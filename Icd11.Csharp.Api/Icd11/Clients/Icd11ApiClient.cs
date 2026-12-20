@@ -66,6 +66,7 @@ public class Icd11ApiClient
                 Chapter = GetIcd11Chapter(codeInfo.Code),
                 ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
                 HasMaternalChapterLink = entity.RelatedEntitiesInMaternalChapter?.Any() == true,
+                HasPerinatalChapterLink = entity.RelatedEntitiesInPerinatalChapter?.Any() == true,
                 Url = entity.Id,
                 Description = entity.Definition?.Value,
                 LongDescription = entity.LongDefinition?.Value,
@@ -178,6 +179,7 @@ public class Icd11ApiClient
             Chapter = c.Chapter,
             ChapterTitle = GetIcd11ChapterName(c.TheCode),           
             HasMaternalChapterLink = c.HasMaternalChapterLink,
+            HasPerinatalChapterLink = c.HasPerinatalChapterLink,
             Url = c.Id,
             Score = c.Score
         })

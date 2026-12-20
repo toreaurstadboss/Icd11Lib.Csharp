@@ -2,6 +2,10 @@
 
 namespace Icd11.Csharp.BlazorWasm.Client
 {
+
+    /// <summary>
+    /// This POCO reflects the C# class 'SearchResultItem' in the API. Note the casing of Json props (camelCase)
+    /// </summary>
     public class SearchResult
     {
         [JsonPropertyName("id")]
@@ -27,6 +31,9 @@ namespace Icd11.Csharp.BlazorWasm.Client
 
         [JsonPropertyName("hasMaternalChapterLink")]
         public bool HasMaternalChapterLink { get; set; }
+
+        [JsonPropertyName("hasPerinatalChapterLink")]
+        public bool HasPerinatalChapterLink { get; set; }
 
         [JsonPropertyName("score")]
         public double Score { get; set; }

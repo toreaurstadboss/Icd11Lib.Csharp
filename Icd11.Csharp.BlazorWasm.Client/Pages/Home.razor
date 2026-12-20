@@ -72,6 +72,10 @@
                                     {
                                         <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
                                     }
+                                    @if (item.HasPerinatalChapterLink)
+                                    {
+                                        <span class="badge text-bg-secondary ms-2" title="Related category in perinatal chapter">K</span>
+                                    }
                                 </td>
                                 <td><span class="text-success fw-bold">@item.Id</span></td>
                                 <td>
