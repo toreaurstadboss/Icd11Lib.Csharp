@@ -25,6 +25,12 @@ namespace Icd11.Csharp.BlazorWasm.Client
         [JsonPropertyName("chaptertitle")]
         public string? ChapterTitle { get; set; }
 
+        [JsonPropertyName("hasMaternalChapterLink")]
+        public bool HasMaternalChapterLink { get; set; }
+
+        [JsonPropertyName("score")]
+        public double Score { get; set; }
+
     }
 
 }

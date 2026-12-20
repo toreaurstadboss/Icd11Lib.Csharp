@@ -18,6 +18,10 @@
 
         public string? ChapterTitle { get; set; }
 
+        public bool HasMaternalChapterLink { get; set; }
+
+        public double Score { get; set; }
+
     }
 
 }

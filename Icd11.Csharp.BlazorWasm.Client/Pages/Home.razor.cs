@@ -76,7 +76,7 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
                     : await _icd11ApiClient.Search(searchQuery);
 
                 SearchResults = result?.ToArray() ?? Array.Empty<SearchResult>();
-                return SearchResults;
+                return SearchResults.OrderByDescending(s => s.Score).ToArray();
             }
             catch (InvalidOperationException exception)
             {

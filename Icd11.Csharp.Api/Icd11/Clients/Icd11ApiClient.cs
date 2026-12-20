@@ -65,9 +65,11 @@ public class Icd11ApiClient
                 Title = entity.Title.Value,
                 Chapter = GetIcd11Chapter(codeInfo.Code),
                 ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
+                HasMaternalChapterLink = entity.RelatedEntitiesInMaternalChapter?.Any() == true,
                 Url = entity.Id,
                 Description = entity.Definition?.Value,
-                LongDescription = entity.LongDefinition?.Value
+                LongDescription = entity.LongDefinition?.Value,
+                Score = 1.00
             }
             ];
         }
@@ -175,7 +177,9 @@ public class Icd11ApiClient
             Title = c.Title,
             Chapter = c.Chapter,
             ChapterTitle = GetIcd11ChapterName(c.TheCode),           
-            Url = c.Id
+            HasMaternalChapterLink = c.HasMaternalChapterLink,
+            Url = c.Id,
+            Score = c.Score
         })
         .ToArray();
     }
