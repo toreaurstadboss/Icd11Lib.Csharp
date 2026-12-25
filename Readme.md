@@ -1,3 +1,4 @@
+
 # Icd11.Csharp
 
 This repository contains a Blazor WASM client in the _Icd11.CSharp.Api_ and
@@ -52,7 +53,12 @@ Then, from the repository root, set the credentials for the API project:
 ```powershell
 dotnet user-secrets set "Icd11:ClientId" "your-client-id" --project .\Icd11.Csharp.Api\Icd11.Csharp.Api.csproj
 dotnet user-secrets set "Icd11:ClientSecret" "your-client-secret" --project .\Icd11.Csharp.Api\Icd11.Csharp.Api.csproj
+dotnet user-secrets set "Icd11:TokenEndpoint" "https://icdaccessmanagement.who.int/connect/token" --project .\Icd11.Csharp.Api\Icd11.Csharp.Api.csproj
+dotnet user-secrets set "Icd11:Icd11ApiEndpoint" "https://id.who.int/icd/release/11/2023-02/mms" --project .\Icd11.Csharp.Api\Icd11.Csharp.Api.csproj
 ```
+
+To run the integration tests for the API, repeat the process for the `Icd11.Csharp.Api.Tests` project,
+but CHDIR into the Test project and adjust the csproj argument in the --project argument shown in the commands above.
 
 This can also be done from VS 2026 choosing the API project and then the option _Manage User Secrets_
 This opens up a `secrets.json` file
