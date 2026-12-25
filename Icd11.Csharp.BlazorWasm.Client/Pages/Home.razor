@@ -48,7 +48,7 @@
 
 <div class="row g-4 mt-4">
     <!-- Search results table -->
-    <div class="col-12 col-lg-7">
+    <div class="col-12 col-lg-8">
    
         <div class="card shadow-sm mt-4">
 
@@ -60,7 +60,7 @@
                 <table class="table table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>Score</th>
+                            <th>Confidence match</th>
                             <th>Chapter</th>
                             <th>Code</th>
                             <th>Title</th>
@@ -71,8 +71,8 @@
 
                         @foreach (var item in SearchResults.OrderByDescending(s => s.Score))
                         {
-                            <tr @onclick="() => SelectResultItem(item)" class="@(SelectedResult == item ? "table-primary" : "")">
-                                <td class="text-mutued">@item.Score.ToString("F2")</td>
+                            <tr @onclick="() => SelectResultItem(item)" class="@(SelectedResult == item ? "table-primary text-muted" : "")">
+                                <td class="text-mutued">@((item.Score*100).ToString("F0")) %</td>
                                 <td class="text-muted">
                                     @item.Chapter @item.ChapterTitle
                                     @if (item.HasMaternalChapterLink)
@@ -107,7 +107,7 @@
     </div>
 
     <!-- Selected result item details -->
-    <div class="col-12 col-lg-5">
+    <div class="col-12 col-lg-4">
         @if (SelectedResult == null)
         {
             <p class="text-muted">
