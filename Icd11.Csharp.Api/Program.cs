@@ -51,6 +51,8 @@ namespace Icd11.Csharp.Api
 
             builder.Services.AddTransient<WhoAuthorizationHandler>();
 
+            builder.Services.AddOutputCache();
+
             builder.Services.AddHttpClient<WHOIcd11RestClient>()
             .AddHttpMessageHandler<WhoAuthorizationHandler>()
             .AddTypedClient((httpClient, sp) =>
@@ -76,6 +78,7 @@ namespace Icd11.Csharp.Api
             app.UseHttpsRedirection();
             app.UseCors();
             app.UseAuthorization();
+            app.UseOutputCache();
             app.MapIcd11Endpoints();
             app.Run();
         }
