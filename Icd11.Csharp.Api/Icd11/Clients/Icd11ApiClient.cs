@@ -25,72 +25,107 @@ public class Icd11ApiClient
     {
         depth++;
 
-        var hierarchicalItem = new HierarchicalSearchResultItem();
+        var node = new HierarchicalSearchResultItem();
 
         if (id == "mms")
         {
             //top-level nodes are handled differently, as the root node is not a linearization entity, but rather a top-level linearization node in ICD-11 MMS.
 
-            TopLevelLinearization toplevel = await _whoIcd11Client.GetLinearizationAsync(
+            TopLevelLinearization topnode = await _whoIcd11Client.GetLinearizationAsync(
                 releaseId: _options.ReleaseId,
                 linearizationname: _options.LinearizationName,
                 aPI_Version: "v2",
                 accept_Language: "en",
                 cancellationToken: CancellationToken.None);
 
-            hierarchicalItem.Id = toplevel.Id;
-            hierarchicalItem.Code = "ICD-11 MMS";
-            hierarchicalItem.Kind = "Root node";
-            hierarchicalItem.BrowserUrl = toplevel.BrowserUrl;
+            node.Id = topnode.Id;
+            node.Code = "ICD-11 MMS";
+            node.Title = "ICD-11 MMS";
+            node.Kind = "Root node";
+            node.BrowserUrl = topnode.BrowserUrl;
 
-            foreach (var child in toplevel.Child)
+            foreach (var child in topnode.Child)
             {
-                string chapterId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
-                LinearizationEntity chapterEntity = await GetLinearizationEntity(chapterId, "descendants");
+                string chapterEntityId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
+                LinearizationEntity chapterEntity = await GetLinearizationEntity(chapterEntityId, "descendant");
 
-                var childHierarchy = await GetHierarchy(chapterEntity.Id, depth);
+                var topchildrenOfChapter = await GetHierarchy(chapterEntity.Id, depth);
 
-                var hierarchicalItemInChapterSubItem = new HierarchicalSearchResultItem
+                var subnode = new HierarchicalSearchResultItem
                 {
                     Id = chapterEntity.Id,
                     Code = chapterEntity.Code,
+                    Title = chapterEntity?.Title?.Value,
                     Kind = "Chapter"
                 };
-                if (childHierarchy != null)
+                if (topchildrenOfChapter != null)
                 {
-                    hierarchicalItemInChapterSubItem.Children.AddRange(childHierarchy);
+                    subnode.Children.AddRange(topchildrenOfChapter);
                 }
-                hierarchicalItem.Children.Add(hierarchicalItemInChapterSubItem);
+                node.Children.Add(subnode);
             }
-        }       
+        }
 
+        if (id == "mms")
+        {
+            return node;
+        }
 
-        LinearizationEntity entity = await GetLinearizationEntity(id);
+        string entityId = GetEntityId(id) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
+
+        LinearizationEntity entity = await GetLinearizationEntity(entityId);
 
         if (entity != null && depth <= 2)
         {
-            foreach (var child in entity.Child)
+            node.Id = entity.Id;
+            node.Code = entity.Code;
+            node.Title = entity.Title?.Value;
+            node.Kind = entity.ClassKind;
+            node.BrowserUrl = entity.BrowserUrl;
+
+            depth++;
+
+            node.HasChildren = entity.Child.Any();
+
+            if (depth <= 2)
             {
-                string entityInChapterId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
-                LinearizationEntity childOfEntity = await GetLinearizationEntity(entityInChapterId);
 
-                var childHierarchy = await GetHierarchy(entity.Id, depth);
+                foreach (var child in entity.Child)
+                {
+                    string subnodeEntityId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
+                    LinearizationEntity subnodeEntity = await GetLinearizationEntity(subnodeEntityId);
 
-                var hierarchicalSubItem = new HierarchicalSearchResultItem
-                {
-                    Id = entity.Id,
-                    Code = entity.Code,
-                    Kind = "Chapter"
-                };
-                if (childHierarchy != null)
-                {
-                    hierarchicalSubItem.Children.AddRange(childHierarchy);
+                    if (subnodeEntity != null)
+                    {
+                        var hierarchicalSubItem = new HierarchicalSearchResultItem
+                        {
+                            Id = subnodeEntity.Id,
+                            Code = subnodeEntity.Code,
+                            Title = subnodeEntity.Title?.Value,
+                            Kind = subnodeEntity.ClassKind,
+                            BrowserUrl = subnodeEntity.BrowserUrl,
+                            HasChildren = subnodeEntity.Child.Any()
+                        };
+
+                        if (depth < 2)
+                        {
+                            var subnodeHierarchy = await GetHierarchy(subnodeEntity.Id, depth);
+
+                            if (subnodeHierarchy != null)
+                            {
+                                hierarchicalSubItem.Children.AddRange(subnodeHierarchy);
+                            }
+                        }
+                        node.Children.Add(hierarchicalSubItem);
+                    }
+
                 }
+
             }
 
         }
 
-        return hierarchicalItem;
+        return node;
     }
 
 
@@ -170,7 +205,7 @@ public class Icd11ApiClient
             linearizationname: _options.LinearizationName,
             releaseId: _options.ReleaseId,
             id: entityId,
-            include: null,
+            include: include,
             aPI_Version: "v2",
             accept_Language: "en",
             cancellationToken: CancellationToken.None);

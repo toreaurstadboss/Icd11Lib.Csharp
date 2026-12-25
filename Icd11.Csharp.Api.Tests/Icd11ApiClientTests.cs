@@ -42,4 +42,20 @@ public class Icd11ApiClientTests : BaseClient
         response.Should().NotBeNull();
     }
 
+    [Theory]
+    [InlineData("http://id.who.int/icd/release/11/2026-01/mms/1435254666")]
+    public async Task GetChapter08TopEntitiesReturnsExpected(string query)
+    {
+        // Arrange
+        var client = _factory.Services.GetRequiredService<Icd11ApiClient>();
+
+        // Act
+        var response = await client.GetHierarchy(query);
+
+        // Assert
+        response.Should().NotBeNull();
+    }
+
+
+
 }

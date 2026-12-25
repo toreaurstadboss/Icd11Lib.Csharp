@@ -11,6 +11,8 @@
 
         public string? Code { get; set; }
 
+        public string? Title { get; set; }
+
         public string? Kind { get; set; }
 
         public string? ReferenceId { get; set; }
@@ -20,6 +22,8 @@
         public string? FoundationReference { get; set; }
 
         public string? LinearizationReference { get; set; }
+
+        public bool HasChildren { get; set; }
 
         public HierarchicalSearchResultItem()
         {
