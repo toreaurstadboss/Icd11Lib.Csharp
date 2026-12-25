@@ -16,6 +16,84 @@ public class Icd11ApiClient
         _whoIcd11Client = whoIcd11Client;
     }
 
+    /// <summary>
+    /// To get the root element, skip passing in <paramref name="id"/> to get the MMS root node from ICD-11
+    /// </summary>
+    /// <param name="id">Linearization Entity Id to get Hierarchy from (sub-tree and children nodes with grand-children also fetched)</param>
+    /// <returns></returns>
+    public async Task<HierarchicalSearchResultItem?> GetHierarchy(string? id = "mms", int depth = 0)
+    {
+        depth++;
+
+        var hierarchicalItem = new HierarchicalSearchResultItem();
+
+        if (id == "mms")
+        {
+            //top-level nodes are handled differently, as the root node is not a linearization entity, but rather a top-level linearization node in ICD-11 MMS.
+
+            TopLevelLinearization toplevel = await _whoIcd11Client.GetLinearizationAsync(
+                releaseId: _options.ReleaseId,
+                linearizationname: _options.LinearizationName,
+                aPI_Version: "v2",
+                accept_Language: "en",
+                cancellationToken: CancellationToken.None);
+
+            hierarchicalItem.Id = toplevel.Id;
+            hierarchicalItem.Code = "ICD-11 MMS";
+            hierarchicalItem.Kind = "Root node";
+            hierarchicalItem.BrowserUrl = toplevel.BrowserUrl;
+
+            foreach (var child in toplevel.Child)
+            {
+                string chapterId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
+                LinearizationEntity chapterEntity = await GetLinearizationEntity(chapterId, "descendants");
+
+                var childHierarchy = await GetHierarchy(chapterEntity.Id, depth);
+
+                var hierarchicalItemInChapterSubItem = new HierarchicalSearchResultItem
+                {
+                    Id = chapterEntity.Id,
+                    Code = chapterEntity.Code,
+                    Kind = "Chapter"
+                };
+                if (childHierarchy != null)
+                {
+                    hierarchicalItemInChapterSubItem.Children.AddRange(childHierarchy);
+                }
+                hierarchicalItem.Children.Add(hierarchicalItemInChapterSubItem);
+            }
+        }       
+
+
+        LinearizationEntity entity = await GetLinearizationEntity(id);
+
+        if (entity != null && depth <= 2)
+        {
+            foreach (var child in entity.Child)
+            {
+                string entityInChapterId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
+                LinearizationEntity childOfEntity = await GetLinearizationEntity(entityInChapterId);
+
+                var childHierarchy = await GetHierarchy(entity.Id, depth);
+
+                var hierarchicalSubItem = new HierarchicalSearchResultItem
+                {
+                    Id = entity.Id,
+                    Code = entity.Code,
+                    Kind = "Chapter"
+                };
+                if (childHierarchy != null)
+                {
+                    hierarchicalSubItem.Children.AddRange(childHierarchy);
+                }
+            }
+
+        }
+
+        return hierarchicalItem;
+    }
+
+
     public async Task<SearchResultItem[]?> Lookup(string query, string? title = null)
     {
         try
@@ -86,7 +164,7 @@ public class Icd11ApiClient
         }
     }
 
-    private Task<LinearizationEntity> GetLinearizationEntity(string entityId)
+    private Task<LinearizationEntity> GetLinearizationEntity(string entityId, string? include = null)
     {
         return _whoIcd11Client.GetLinearizationEntityAsync(
             linearizationname: _options.LinearizationName,

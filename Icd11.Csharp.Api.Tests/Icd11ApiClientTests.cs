@@ -13,7 +13,7 @@ public class Icd11ApiClientTests : BaseClient
 
     [Theory]
     [InlineData("Diabetes mellitus", "diabetes")]
-    public async Task Get_EndpointsReturnSuccessAndCorrectContentType(string query, string expectedSubstringTitle)
+    public async Task SearchReturnsResultWithExpectedTitle(string query, string expectedSubstringTitle)
     {
         // Arrange
         var client = _factory.Services.GetRequiredService<Icd11ApiClient>();
@@ -25,6 +25,21 @@ public class Icd11ApiClientTests : BaseClient
         response.Should().NotBeNull();
         response!.Count().Should().BePositive();
         response!.Should().Contain(x => x.Title != null && x.Title.Contains(expectedSubstringTitle, StringComparison.OrdinalIgnoreCase));
+    }
+
+
+    [Theory]
+    [InlineData("mms")]
+    public async Task GetHierarchyTopLevelReturnsExpected(string query)
+    {
+        // Arrange
+        var client = _factory.Services.GetRequiredService<Icd11ApiClient>();
+
+        // Act
+        var response = await client.GetHierarchy(query);
+
+        // Assert
+        response.Should().NotBeNull();
     }
 
 }
