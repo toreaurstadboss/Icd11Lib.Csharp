@@ -46,6 +46,17 @@
          <span class="text-bg-info">ICD-11 MMS is the World Health Organization (WHO) global stanadard : International Classification of Diseases - Mortality and Morbidity Statistics</span>
 </div>
 
+<!----> ICD-11 tree navigator->
+
+<h3 class="h6 fw-bold">Ancestor context</h3>
+<p class="small text-body-secondary">Expand a concept to see its direct descendant.</p>
+<ul class="list-unstyled mb-4">
+    <AncestorNode @key="@SelectedResult?.Id"
+                  SelectedCode="@SelectedNode"
+                  InitiallyExpanded="true"
+                  OnSelect="SearchViaTreeNode" />
+</ul>
+
 <div class="row g-4 mt-4">
     <!-- Search results table -->
     <div class="col-12 col-lg-8">
@@ -172,5 +183,8 @@
 
 
 </div>
+
+
+
 
 

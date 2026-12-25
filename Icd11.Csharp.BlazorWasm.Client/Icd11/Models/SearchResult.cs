@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace Icd11.Csharp.BlazorWasm.Client
+namespace Icd11.Csharp.BlazorWasm.Client.Icd11.Models
 {
 
     /// <summary>

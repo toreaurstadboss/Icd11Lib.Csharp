@@ -23,6 +23,11 @@ public class Icd11ApiClient
     /// <returns></returns>
     public async Task<HierarchicalSearchResultItem?> GetHierarchy(string? id = "mms", int depth = 0)
     {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            id = "mms"; //default to root note if not specified 
+        }
+
         depth++;
 
         var node = new HierarchicalSearchResultItem();

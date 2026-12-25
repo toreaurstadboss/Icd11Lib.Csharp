@@ -1,4 +1,6 @@
-﻿namespace Icd11.Csharp.BlazorWasm.Client
+﻿using Icd11.Csharp.BlazorWasm.Client.Icd11.Models;
+
+namespace Icd11.Csharp.BlazorWasm.Client
 {
 
     public class Icd11ApiClient
@@ -24,6 +26,12 @@
 
             return await _httpClient.GetFromJsonAsync<SearchResult[]>(
                 $"api/icd11/lookup?q={Uri.EscapeDataString(query)}{titleParameter}");
+        }
+
+        public async Task<HierarchicalSearchResultItem> GetHierarchy(string? id)
+        {
+            string endpoint = $"api/icd11/gethierarchy?id={(id != null ? Uri.EscapeDataString(id): null)}";
+            return await _httpClient.GetFromJsonAsync<HierarchicalSearchResultItem>(endpoint);
         }
 
     }

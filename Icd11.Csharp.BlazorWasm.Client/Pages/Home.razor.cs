@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components.Web;
+﻿using Icd11.Csharp.BlazorWasm.Client.Icd11.Models;
+using Microsoft.AspNetCore.Components.Web;
 using System.Text.RegularExpressions;
 
 namespace Icd11.Csharp.BlazorWasm.Client.Pages
@@ -15,6 +16,8 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
         public string? SelectedDetailErrorMessage { get; private set; }
         public string SearchQuery { get; private set; } = string.Empty;
         public string? ErrorMessage { get; private set; }
+
+        public string? SelectedNode { get; private set; } = null; 
 
         public Home(Icd11ApiClient icd11ApiClient)
         {
@@ -62,6 +65,15 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
                 {
                     await SearchForIcd(SearchQuery);
                 }
+            }
+        }
+
+        private async Task SearchViaTreeNode(string selectedCode)
+        {
+            if (!string.IsNullOrWhiteSpace(selectedCode))
+            {
+                SearchQuery = selectedCode;
+                await SearchForIcd(SearchQuery);
             }
         }
 

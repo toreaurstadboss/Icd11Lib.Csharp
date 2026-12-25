@@ -1,0 +1,52 @@
+﻿
+@implements IDisposable
+@inject Icd11ApiClient Icd11Client
+@inject ILogger<AncestorNode> Logger
+
+<li class="py-1">
+    <div class="d-flex align-items-baseline gap-2">
+        @if (_children is null || _children.Children.Count > 0)
+        {
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    aria-expanded="@_expanded"
+                    aria-label="@(_expanded ? $"Collapse children of {SelectedCode}" : $"Expand children of {SelectedCode}")"
+                    @onclick="ToggleAsync">
+                <i class="fa-solid @(_expanded ? "fa-minus" : "fa-plus")" aria-hidden="true"></i>
+            </button>
+        }
+        <button type="button" class="btn btn-link p-0 text-start" @onclick="() => OnSelect.InvokeAsync(SelectedCode)">
+            @SelectedCode
+        </button>
+        <small class="text-body-secondary">@SelectedCode</small>
+    </div>
+    @if (_expanded)
+    {
+        @if (_loading)
+        {
+            <p class="small text-body-secondary ms-4 mb-0" role="status">Loading descendants...</p>
+        }
+        else if (_error is not null)
+        {
+            <div class="ms-4 mt-2">
+                <p class="text-danger mb-1" role="alert">@_error</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadDescendants">Retry</button>
+            </div>
+        }
+        else if (_children is { Children.Count: 0 })
+        {
+            <p class="small text-body-secondary ms-4 mb-0">No direct children.</p>
+        }
+        else if (_children is not null)
+        {
+            <ul class="list-unstyled border-start ms-3 ps-3">
+                @foreach (var child in _children.Children)
+                {
+                    <AncestorNode @key="child"
+                                  SelectedCode="@child.Id"
+                                  OnSelect="OnSelect" />
+                }
+            </ul>
+        }
+    }
+</li>
