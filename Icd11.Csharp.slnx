@@ -2,6 +2,7 @@
   <Folder Name="/Docs/">
     <File Path="Readme.md" />
   </Folder>
+  <Project Path="Icd11.Csharp.Api.Tests/Icd11.Csharp.Api.Tests.csproj" Id="37c8e9b4-7992-4635-a3f8-61ea1df9933a" />
   <Project Path="Icd11.Csharp.Api/Icd11.Csharp.Api.csproj" />
   <Project Path="Icd11.Csharp.BlazorWasm.Client/Icd11.Csharp.BlazorWasm.Client.csproj" />
 </Solution>
