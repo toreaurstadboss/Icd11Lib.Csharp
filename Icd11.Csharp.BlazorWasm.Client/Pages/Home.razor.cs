@@ -71,7 +71,11 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
             if (!string.IsNullOrWhiteSpace(selectedCode))
             {
                 SearchQuery = selectedCode;
-                await SearchForIcd(SearchQuery);
+                var retrievedResult = await SearchForIcd(SearchQuery);
+                if (retrievedResult != null && retrievedResult.Count() == 1)
+                {
+                    await SelectResultItem(retrievedResult.First()); //automatic select the selected node in the ICD11-tree in the details to keep things in sync
+                }
             }
         }
 
