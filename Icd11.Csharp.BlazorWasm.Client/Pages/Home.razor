@@ -172,6 +172,12 @@
                                     <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
                                 }
                             </p>     
+
+                            @if (!string.IsNullOrWhiteSpace(SelectedDetail.FullySpecifiedName))
+                            {
+                                <h5>Fully Specified Name</h5>
+                                <p>@SelectedDetail.FullySpecifiedName</p>
+                            }
                             
                             @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
                             {
@@ -183,6 +189,52 @@
                             {
                                 <h5>Long description</h5>
                                 <p>@SelectedDetail.LongDescription</p>
+                            }
+
+                            @if (SelectedDetail.Inclusions?.Any() == true)
+                            {
+                                <div class="accordion" id="inclusionsAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="inclusionsHeader">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInclusionOne" aria-expanded="false" aria-controls="collapseInclusionOne">
+                                                Inclusions
+                                            </button>
+                                        </h2>
+                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="inclusionsHeader" data-bs-parent="#inclusionsAccordion">
+                                            <div class="accordion-body">
+                                                <ol>
+                                                    @foreach (var inclusion in SelectedDetail.Inclusions)
+                                                    {
+                                                        <li class="badge text-bg-secondary me-1">@inclusion</li>
+                                                    }
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (SelectedDetail.Exclusions?.Any() == true)
+                            {
+                                <div class="accordion" id="exclusionsAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="exclusionsHeader">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInclusionOne" aria-expanded="false" aria-controls="collapseInclusionOne">
+                                                Exclusions from above all
+                                            </button>
+                                        </h2>
+                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="exclusionsHeader" data-bs-parent="#exclusionsAccordion">
+                                            <div class="accordion-body">
+                                                <ol>
+                                                    @foreach (var exclusions in SelectedDetail.Exclusions)
+                                                    {
+                                                        <li class="badge text-bg-secondary me-1">@exclusions</li>
+                                                    }
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             }
 
                             @if (SelectedDetail.IndexTerms?.Any() == true)

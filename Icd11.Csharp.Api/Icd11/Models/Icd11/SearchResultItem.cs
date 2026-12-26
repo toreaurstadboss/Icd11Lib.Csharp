@@ -12,13 +12,19 @@
 
         public string? LongDescription { get; set; }
 
-        public List<string?> IndexTerms { get; set; } = new List<string?>();
+        public string? FullySpecifiedName { get; set; }
+
+        public List<string> IndexTerms { get; set; } = new List<string>();
 
         public string? Url { get; set; }
 
         public string? Chapter { get; set; }
 
         public string? ChapterTitle { get; set; }
+
+        public List<string> Inclusions { get; set; } = new List<string>();
+
+        public List<string> Exclusions { get; set; } = new List<string>();
 
         public bool HasMaternalChapterLink { get; set; }
 

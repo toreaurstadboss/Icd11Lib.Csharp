@@ -39,7 +39,16 @@ namespace Icd11.Csharp.BlazorWasm.Client.Icd11.Models
         public double Score { get; set; }
 
         [JsonPropertyName("indexTerms")]
-        public List<string?> IndexTerms { get; set; } = new List<string?>();
+        public List<string> IndexTerms { get; set; } = new List<string>();
+
+        [JsonPropertyName("exclusions")]
+        public List<string> Exclusions { get; set; } = new List<string>();
+
+        [JsonPropertyName("inclusions")]
+        public List<string> Inclusions { get; set; } = new List<string>();
+
+        [JsonPropertyName("fullySpecifiedName")]
+        public string? FullySpecifiedName { get; set; }
 
     }
 
