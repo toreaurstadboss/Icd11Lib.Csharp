@@ -4,6 +4,8 @@ using Icd11.Csharp.Api.Icd11.Clients;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
+namespace Icd11.Csharp.Api.Tests;
+
 public class Icd11ApiClientTests : BaseClient
 {
 
