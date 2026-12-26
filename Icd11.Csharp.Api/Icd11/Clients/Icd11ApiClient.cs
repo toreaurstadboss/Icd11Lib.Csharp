@@ -48,25 +48,21 @@ public class Icd11ApiClient
             node.Title = "ICD-11 MMS";
             node.Kind = "Root node";
             node.BrowserUrl = topnode.BrowserUrl;
+            node.HasChildren = topnode.Child.Any();
 
             foreach (var child in topnode.Child)
             {
                 string chapterEntityId = GetEntityId(child) ?? throw new InvalidOperationException("Could not extract entity ID from child Id.");
                 LinearizationEntity chapterEntity = await GetLinearizationEntity(chapterEntityId, "descendant");
 
-                var topchildrenOfChapter = await GetHierarchy(chapterEntity.Id, depth);
-
                 var subnode = new HierarchicalSearchResultItem
                 {
                     Id = chapterEntity.Id,
                     Code = chapterEntity.Code,
                     Title = chapterEntity?.Title?.Value,
-                    Kind = "Chapter"
+                    Kind = "Chapter",
+                    HasChildren = chapterEntity?.Child?.Any() == true
                 };
-                if (topchildrenOfChapter != null)
-                {
-                    subnode.Children.AddRange(topchildrenOfChapter);
-                }
                 node.Children.Add(subnode);
             }
         }
@@ -109,7 +105,7 @@ public class Icd11ApiClient
                             Title = subnodeEntity.Title?.Value,
                             Kind = subnodeEntity.ClassKind,
                             BrowserUrl = subnodeEntity.BrowserUrl,
-                            HasChildren = subnodeEntity.Child.Any()
+                            HasChildren = subnodeEntity.Child?.Any() == true
                         };
 
                         if (depth < 2)
@@ -118,7 +114,7 @@ public class Icd11ApiClient
 
                             if (subnodeHierarchy != null)
                             {
-                                hierarchicalSubItem.Children.AddRange(subnodeHierarchy);
+                                hierarchicalSubItem.Children.AddRange(subnodeHierarchy.Children);
                             }
                         }
                         node.Children.Add(hierarchicalSubItem);

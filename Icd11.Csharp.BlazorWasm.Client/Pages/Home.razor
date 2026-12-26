@@ -2,18 +2,47 @@
 
 <PageTitle>Home</PageTitle>
 
-<div class="container py-4">
+<div class="container py-1">
 
     <!-- Search panel-->
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm border-0 rounded-3 mb-3">
+        <div class="card-body bg-success-subtle rounded-3 p-4">
 
-        <div class="card-body border-radius-8 bg-success-subtle">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="fw-semibold text-success-emphasis mb-1">
+                        ICD-11 Explorer
+                    </h4>
+                    <div class="text-secondary small">
+                        International Classification of Diseases
+                    </div>
+                </div>
 
-            <h3 class="card-title">Icd-11 explorer</h3>
+                <img src="images/who.svg"
+                     alt="World Health Organization logo"
+                     class="who-logo"
+                     style="max-height: 65px; width: auto;" />
+            </div>
 
-            <p class="text-muted mb-4">
-                Search by Icd-11 code or diagnosis description
+            <p class="mb-3">
+                Explore the <strong>ICD-11 MMS</strong>, the World Health
+                Organization's international standard for
+                <strong>Mortality and Morbidity Statistics</strong>.
             </p>
+
+            <div class="bg-white bg-opacity-50 rounded-3 p-3">
+                <div class="d-flex align-items-start gap-2">
+                    <span>🔎</span>
+                    <div class="small text-body-secondary">
+                        <strong class="text-body">Find a diagnosis</strong>
+                        <br />
+                        Search by ICD-11 code or diagnosis description,
+                        or browse the expandable classification tree
+                        covering all 28 chapters.
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -24,7 +53,7 @@
                 <label for="search-query" class="form-label text-nowrap">Search term</label>
             </div>
             <input id="search-query" type="text" @onkeydown="Handlekeydown" class="form-control" placeholder="Enter Icd-11 code or search via text for codes.." @bind:event="oninput" @bind="SearchQuery" />
-            <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(SearchQuery)" @onclick="async() => await SearchForIcd(SearchQuery)">Search</button>
+            <button type="button" class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(SearchQuery)" @onclick="async () => await SearchForIcd(SearchQuery)">Search</button>
 
         </div>
 
@@ -32,158 +61,156 @@
 
     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
-        <div class="alert alert-danger mt-4" role="alert">
+        <div class="alert alert-danger mt-1" role="alert">
             @ErrorMessage
         </div>
     }
 
-</div>
-
-<div class="container who-logo-container">
-    <img class="who-logo"
-         src="images/who.svg"
-         alt="World Health Organization logo" />
-         <span class="text-bg-info">ICD-11 MMS is the World Health Organization (WHO) global stanadard : International Classification of Diseases - Mortality and Morbidity Statistics</span>
-</div>
-
-<!----> ICD-11 tree navigator->
-
-<h3 class="h6 fw-bold">Ancestor context</h3>
-<p class="small text-body-secondary">Expand a concept to see its direct descendant.</p>
-<ul class="list-unstyled mb-4">
-    <AncestorNode @key="@SelectedResult?.Id"
-                  SelectedCode="@SelectedNode"
-                  InitiallyExpanded="true"
-                  OnSelect="SearchViaTreeNode" />
-</ul>
-
-<div class="row g-4 mt-4">
-    <!-- Search results table -->
-    <div class="col-12 col-lg-8">
-   
-        <div class="card shadow-sm mt-4">
-
-            <div class="card-header">
-                Search results (@SearchResults.Length)
-            </div>
-
-            <div class="table-responsive table-hover table-striped results-table">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>Confidence match</th>
-                            <th>Chapter</th>
-                            <th>Code</th>
-                            <th>Title</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @foreach (var item in SearchResults.OrderByDescending(s => s.Score))
-                        {
-                            <tr @onclick="() => SelectResultItem(item)" class="@(SelectedResult == item ? "table-primary text-muted" : "")">
-                                <td class="text-mutued">@((item.Score*100).ToString("F0")) %</td>
-                                <td class="text-muted">
-                                    @item.Chapter @item.ChapterTitle
-                                    @if (item.HasMaternalChapterLink)
-                                    {
-                                        <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
-                                    }
-                                    @if (item.HasPerinatalChapterLink)
-                                    {
-                                        <span class="badge text-bg-secondary ms-2" title="Related category in perinatal chapter">K</span>
-                                    }
-                                </td>
-                                <td><span class="text-success fw-bold">@item.Id</span></td>
-                                <td>
-                                    @if (!string.IsNullOrWhiteSpace(item.Title))
-                                    {
-                                        <span>@((MarkupString)item.Title)</span>
-                                    }
-                                    else
-                                    {
-                                        <span>?</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
-            </div>
-
+    <section class="container card mt-1 p-0" aria-labelledby="ancestor-tree-heading">
+        <div class="card-header py-2">
+            <h3 id="ancestor-tree-heading" class="h6 fw-bold mb-0">ICD-11 tree</h3>
+            <p class="small text-body-secondary mb-0">Expand a node to browse its children. Select a code to search.</p>
         </div>
-    </div>
-
-    <!-- Selected result item details -->
-    <div class="col-12 col-lg-4">
-        @if (SelectedResult == null)
-        {
-            <p class="text-muted">
-                Select a result to view its details.
-            </p>
-        }
-        @if (IsLoadingDetail)
-        {
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading ICD-11 code details...</span>
+        <div class="card-body p-2">
+            <div class="ancestor-tree-scroll overflow-auto"
+                 role="region"
+                 aria-label="ICD-11 concept hierarchy"
+                 tabindex="0">
+                <ul class="list-unstyled mb-0">
+                    <AncestorNode InitiallyExpanded="true"
+                                  OnSelect="SearchViaTreeNode" />
+                </ul>
             </div>
-        }
-        
-        @if (!string.IsNullOrWhiteSpace(SelectedDetailErrorMessage))
-        {
-            <div class="alert alert-danger mt-4" role="alert">
-                @SelectedDetailErrorMessage
-            </div>
-        }
+        </div>
+    </section>
 
-        @if (SelectedResult != null && SelectedDetail != null)
-        {
-            <div class="card shadow-sm mt-4 details-panel">
+    <div class="row g-4 mt-1">
+        <!-- Search results table -->
+        <div class="col-12 col-lg-8">
+
+            <div class="card shadow-sm mt-1">
+
                 <div class="card-header">
-                    Selected item details
+                    Search results (@SearchResults.Length)
                 </div>
-                <div class="card-body">
-                    <h5 class="card-title">@((MarkupString)SelectedResult.Title!)</h5>
-                    <div class="card-text">
-                        <h4>
-                            <code>@SelectedDetail.Id</code>
-                            @SelectedDetail.Title
-                        </h4>
 
-                        <p class="text-muted">
-                            Chapter @SelectedDetail.Chapter:
-                            @SelectedDetail.ChapterTitle
-                            @if (SelectedDetail.HasMaternalChapterLink)
+                <div class="table-responsive table-hover table-striped results-table">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Confidence match</th>
+                                <th>Chapter</th>
+                                <th>Code</th>
+                                <th>Title</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in SearchResults.OrderByDescending(s => s.Score))
                             {
-                                <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
+                                <tr @onclick="() => SelectResultItem(item)" class="@(SelectedResult == item ? "table-primary text-muted" : "")">
+                                    <td class="text-mutued">@((item.Score * 100).ToString("F0")) %</td>
+                                    <td class="text-muted">
+                                        @item.Chapter @item.ChapterTitle
+                                        @if (item.HasMaternalChapterLink)
+                                        {
+                                            <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
+                                        }
+                                        @if (item.HasPerinatalChapterLink)
+                                        {
+                                            <span class="badge text-bg-secondary ms-2" title="Related category in perinatal chapter">K</span>
+                                        }
+                                    </td>
+                                    <td><span class="text-success fw-bold">@item.Id</span></td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.Title))
+                                        {
+                                            <span>@((MarkupString)item.Title)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>?</span>
+                                        }
+                                    </td>
+                                </tr>
                             }
-                        </p>
 
-                        @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
-                        {
-                            <h5>Description</h5>
-                            <p>@SelectedDetail.Description</p>
-                        }
+                        </tbody>
 
-                        @if (!string.IsNullOrWhiteSpace(SelectedDetail.LongDescription))
-                        {
-                            <h5>Long description</h5>
-                            <p>@SelectedDetail.LongDescription</p>
-                        }
-
-                    </div>
-                   
+                    </table>
                 </div>
-            </div>
-        }
-    </div>
 
+            </div>
+        </div>
+
+        <!-- Selected result item details -->
+        <div class="col-12 col-lg-4">
+            @if (SelectedResult == null)
+            {
+                <p class="text-muted">
+                    Select a result to view its details.
+                </p>
+            }
+            @if (IsLoadingDetail)
+            {
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading ICD-11 code details...</span>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(SelectedDetailErrorMessage))
+            {
+                <div class="alert alert-danger mt-1" role="alert">
+                    @SelectedDetailErrorMessage
+                </div>
+            }
+
+            @if (SelectedResult != null && SelectedDetail != null)
+            {
+                <div class="card shadow-sm mt-1 details-panel">
+                    <div class="card-header">
+                        Selected item details
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@((MarkupString)SelectedResult.Title!)</h5>
+                        <div class="card-text">
+                            <h4>
+                                <code>@SelectedDetail.Id</code>
+                                @SelectedDetail.Title
+                            </h4>
+
+                            <p class="text-muted">
+                                Chapter @SelectedDetail.Chapter:
+                                @SelectedDetail.ChapterTitle
+                                @if (SelectedDetail.HasMaternalChapterLink)
+                                {
+                                    <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
+                                }
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
+                            {
+                                <h5>Description</h5>
+                                <p>@SelectedDetail.Description</p>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(SelectedDetail.LongDescription))
+                            {
+                                <h5>Long description</h5>
+                                <p>@SelectedDetail.LongDescription</p>
+                            }
+
+                        </div>
+                   
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
 
 </div>
-
 
 
 

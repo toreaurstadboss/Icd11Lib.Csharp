@@ -1,49 +1,78 @@
-﻿
-@implements IDisposable
+﻿@implements IDisposable
 @inject Icd11ApiClient Icd11Client
 @inject ILogger<AncestorNode> Logger
 
-<li class="py-1">
-    <div class="d-flex align-items-baseline gap-2">
-        @if (_children is null || _children.Children.Count > 0)
+<li class="ancestor-node">
+    <div class="d-flex align-items-center gap-1">
+        @if (CanExpand)
         {
             <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
+                    class="btn btn-link ancestor-node-toggle"
                     aria-expanded="@_expanded"
-                    aria-label="@(_expanded ? $"Collapse children of {SelectedCode}" : $"Expand children of {SelectedCode}")"
+                    aria-label="@(_expanded ? $"Collapse children of {NodeLabel}" : $"Expand children of {NodeLabel}")"
+                    disabled="@_loading"
                     @onclick="ToggleAsync">
-                <i class="fa-solid @(_expanded ? "fa-minus" : "fa-plus")" aria-hidden="true"></i>
+                <svg class="ancestor-node-chevron @(_expanded ? "ancestor-node-chevron-expanded" : string.Empty)"
+                     viewBox="0 0 16 16"
+                     aria-hidden="true">
+                    <path d="m6 3 5 5-5 5" />
+                </svg>
             </button>
         }
-        <button type="button" class="btn btn-link p-0 text-start" @onclick="() => OnSelect.InvokeAsync(SelectedCode)">
-            @SelectedCode
-        </button>
-        <small class="text-body-secondary">@SelectedCode</small>
+        else
+        {
+            <span class="ancestor-node-leaf" aria-hidden="true">•</span>
+            <span class="visually-hidden">Leaf node</span>
+        }
+
+        @if (_node is not null && CanSelectNode)
+        {
+            <button type="button"
+                    class="btn btn-link ancestor-node-select text-start"
+                    @onclick="SearchNodeAsync">
+                <span class="font-monospace fw-semibold">@_node.Code</span>
+                @if (!string.IsNullOrWhiteSpace(_node.Title))
+                {
+                    <span class="text-body-secondary ms-1">@_node.Title</span>
+                }
+            </button>
+        }
+        else if (_node is not null)
+        {
+            <span class="ancestor-node-label">
+                <span class="font-monospace fw-semibold">@_node.Code</span>
+                @if (!string.IsNullOrWhiteSpace(_node.Title))
+                {
+                    <span class="text-body-secondary ms-1">@_node.Title</span>
+                }
+            </span>
+        }
+        else
+        {
+            <span class="ancestor-node-label text-body-secondary">ICD-11 MMS</span>
+        }
     </div>
+
     @if (_expanded)
     {
         @if (_loading)
         {
-            <p class="small text-body-secondary ms-4 mb-0" role="status">Loading descendants...</p>
+            <p class="small text-body-secondary ms-4 mb-1" role="status">Loading descendants...</p>
         }
         else if (_error is not null)
         {
-            <div class="ms-4 mt-2">
-                <p class="text-danger mb-1" role="alert">@_error</p>
+            <div class="ms-4 mt-1">
+                <p class="text-danger small mb-1" role="alert">@_error</p>
                 <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadDescendants">Retry</button>
             </div>
         }
-        else if (_children is { Children.Count: 0 })
+        else if (_node?.Children.Count > 0)
         {
-            <p class="small text-body-secondary ms-4 mb-0">No direct children.</p>
-        }
-        else if (_children is not null)
-        {
-            <ul class="list-unstyled border-start ms-3 ps-3">
-                @foreach (var child in _children.Children)
+            <ul class="list-unstyled border-start ms-3 ps-2 mb-0">
+                @foreach (var child in _node.Children)
                 {
-                    <AncestorNode @key="child"
-                                  SelectedCode="@child.Id"
+                    <AncestorNode @key="child.Id"
+                                  Node="child"
                                   OnSelect="OnSelect" />
                 }
             </ul>

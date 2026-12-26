@@ -15,7 +15,8 @@ namespace Icd11.Csharp.BlazorWasm.Client
 
         public async Task<SearchResult[]?> Search(string query)
         {
-            return await _httpClient.GetFromJsonAsync<SearchResult[]>($"api/icd11/search?q={query}");
+            var endpoint = $"api/icd11/search?q={Uri.EscapeDataString(query)}";
+            return await _httpClient.GetFromJsonAsync<SearchResult[]>(endpoint);
         }
 
         public async Task<SearchResult[]?> Lookup(string query, string? title = null)
@@ -28,10 +29,13 @@ namespace Icd11.Csharp.BlazorWasm.Client
                 $"api/icd11/lookup?q={Uri.EscapeDataString(query)}{titleParameter}");
         }
 
-        public async Task<HierarchicalSearchResultItem> GetHierarchy(string? id)
+        public Task<HierarchicalSearchResultItem?> GetHierarchy(
+            string? id,
+            CancellationToken cancellationToken = default)
         {
-            string endpoint = $"api/icd11/gethierarchy?id={(id != null ? Uri.EscapeDataString(id): null)}";
-            return await _httpClient.GetFromJsonAsync<HierarchicalSearchResultItem>(endpoint);
+            var hierarchyId = string.IsNullOrWhiteSpace(id) ? "mms" : id;
+            var endpoint = $"api/icd11/gethierarchy?id={Uri.EscapeDataString(hierarchyId)}";
+            return _httpClient.GetFromJsonAsync<HierarchicalSearchResultItem>(endpoint, cancellationToken);
         }
 
     }

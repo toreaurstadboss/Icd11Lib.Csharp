@@ -6,6 +6,8 @@ namespace Icd11.Csharp.Api.Icd11.Api
     public static class Icd11Endpoints
     {
 
+        private const int DefaultCacheDurationInMinutes = 45;
+
         public static void MapIcd11Endpoints(this WebApplication app)
         {
             app.MapGet("/api/icd11/search", async (string q, Icd11ApiClient icd11Client) =>
@@ -15,7 +17,7 @@ namespace Icd11.Csharp.Api.Icd11.Api
             })
             .WithName("SearchConcepts")
             .CacheOutput(policy => policy
-                .Expire(TimeSpan.FromMinutes(15))
+                .Expire(TimeSpan.FromMinutes(DefaultCacheDurationInMinutes))
                 .SetVaryByQuery("q"));
 
             app.MapGet("/api/icd11/lookup", async (string q, string? title, Icd11ApiClient icd11Client) =>
@@ -25,7 +27,7 @@ namespace Icd11.Csharp.Api.Icd11.Api
             })
             .WithName("LookupConcept")
             .CacheOutput(policy => policy
-                .Expire(TimeSpan.FromMinutes(15))
+                .Expire(TimeSpan.FromMinutes(DefaultCacheDurationInMinutes))
                 .SetVaryByQuery("q", "title"));
 
             app.MapGet("/api/icd11/gethierarchy", async (string id, Icd11ApiClient icd11Client) =>
@@ -35,7 +37,7 @@ namespace Icd11.Csharp.Api.Icd11.Api
             })
             .WithName("GetHierarchy")
             .CacheOutput(policy => policy
-                .Expire(TimeSpan.FromMinutes(15))
+                .Expire(TimeSpan.FromMinutes(DefaultCacheDurationInMinutes))
                 .SetVaryByQuery("id"));
 
 

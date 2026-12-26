@@ -17,8 +17,6 @@ namespace Icd11.Csharp.BlazorWasm.Client.Pages
         public string SearchQuery { get; private set; } = string.Empty;
         public string? ErrorMessage { get; private set; }
 
-        public string? SelectedNode { get; private set; } = null; 
-
         public Home(Icd11ApiClient icd11ApiClient)
         {
             _icd11ApiClient = icd11ApiClient;
