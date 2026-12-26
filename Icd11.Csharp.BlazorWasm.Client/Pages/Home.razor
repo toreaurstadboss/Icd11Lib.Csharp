@@ -66,23 +66,7 @@
         </div>
     }
 
-    <section class="container card mt-1 p-0" aria-labelledby="ancestor-tree-heading">
-        <div class="card-header py-2">
-            <h3 id="ancestor-tree-heading" class="h6 fw-bold mb-0">ICD-11 tree</h3>
-            <p class="small text-body-secondary mb-0">Expand a node to browse its children. Select a code to search.</p>
-        </div>
-        <div class="card-body p-2">
-            <div class="ancestor-tree-scroll overflow-auto"
-                 role="region"
-                 aria-label="ICD-11 concept hierarchy"
-                 tabindex="0">
-                <ul class="list-unstyled mb-0">
-                    <AncestorNode InitiallyExpanded="true"
-                                  OnSelect="SearchViaTreeNode" />
-                </ul>
-            </div>
-        </div>
-    </section>
+    <Icd11Tree OnSelect="SearchViaTreeNode" />
 
     <div class="row g-4 mt-1">
         <!-- Search results table -->

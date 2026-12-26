@@ -1,0 +1,4 @@
+.ancestor-tree-scroll {
+    max-height: 300px;
+    overscroll-behavior: contain;
+}

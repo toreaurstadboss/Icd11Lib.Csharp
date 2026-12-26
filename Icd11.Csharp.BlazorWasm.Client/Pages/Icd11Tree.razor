@@ -1,0 +1,44 @@
+<div class="accordion" id="ancestorTreeAccordion">
+    <div class="accordion-item">
+
+        <h2 class="accordion-header" index="ancestorTreeHeader">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ancestorTreeCollapseOne" aria-expanded="false" aria-controls="ancestorTreeCollapseOne">
+                <span class="fw-semibold">ICD-11 tree</span>
+            </button>
+        </h2>
+
+        <div id="ancestorTreeCollapseOne" class="accordion-collapse collapse show" aria-labelledby="ancestorTreeHeader" data-bs-parent="#ancestorTreeAccordion">
+            <div class="accordion-body">
+
+                <section class="container card mt-1 p-0" aria-labelledby="ancestor-tree-heading">
+                    <div class="card-header py-2">
+                        <h3 id="ancestor-tree-heading" class="h6 fw-bold mb-0">ICD-11 tree</h3>
+                        <p class="small text-body-secondary mb-0">Expand a node to browse its children. Select a code to search.</p>
+                    </div>
+                    <div class="card-body p-2">
+                        <div class="ancestor-tree-scroll overflow-auto"
+                             role="region"
+                             aria-label="ICD-11 concept hierarchy"
+                             tabindex="0">
+                            <ul class="list-unstyled mb-0">
+                                <AncestorNode InitiallyExpanded="true"
+                                              OnSelect="OnSelect" />
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public EventCallback<string> OnSelect { get; set; }
+}
