@@ -187,8 +187,8 @@
                                 {
                                     <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
                                 }
-                            </p>
-
+                            </p>     
+                            
                             @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
                             {
                                 <h5>Description</h5>
@@ -201,14 +201,38 @@
                                 <p>@SelectedDetail.LongDescription</p>
                             }
 
-                        </div>
-                   
-                    </div>
-                </div>
-            }
-        </div>
+                            @if (SelectedDetail.IndexTerms?.Any() == true)
+                            {
+                                <div class="accordion" id="indexTermsAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="indexTermsHeader">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                                Index Terms
+                                            </button>
+                                        </h2>
+                                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="indexTermsHeader" data-bs-parent="#indexTermsAccordion">
+                                            <div class="accordion-body">
+                                                <ol>
+                                                @foreach (var indexTerm in SelectedDetail.IndexTerms)
+                                                {
+                                                    <li class="badge text-bg-secondary me-1">@indexTerm</li>
+                                                }
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>                                                             
+                            }
+                            
 
+                    </div>
+                   
+                </div>
+            </div>
+        }
     </div>
+
+</div>
 
 </div>
 

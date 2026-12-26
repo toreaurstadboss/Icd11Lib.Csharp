@@ -12,6 +12,8 @@
 
         public string? LongDescription { get; set; }
 
+        public List<string?> IndexTerms { get; set; } = new List<string?>();
+
         public string? Url { get; set; }
 
         public string? Chapter { get; set; }

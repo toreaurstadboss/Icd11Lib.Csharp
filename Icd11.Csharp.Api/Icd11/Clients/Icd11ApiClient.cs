@@ -173,18 +173,19 @@ public class Icd11ApiClient
             return
             [
                 new SearchResultItem
-            {
-                Id = codeInfo.Code,
-                Title = entity.Title.Value,
-                Chapter = Icd11ApiClient.GetIcd11ChapterCode(codeInfo.Code),
-                ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
-                HasMaternalChapterLink = entity.RelatedEntitiesInMaternalChapter?.Any() == true,
-                HasPerinatalChapterLink = entity.RelatedEntitiesInPerinatalChapter?.Any() == true,
-                Url = entity.Id,
-                Description = entity.Definition?.Value,
-                LongDescription = entity.LongDefinition?.Value,
-                Score = 1.00
-            }
+                {
+                    Id = codeInfo.Code,
+                    Title = entity.Title.Value,
+                    Chapter = Icd11ApiClient.GetIcd11ChapterCode(codeInfo.Code),
+                    ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
+                    HasMaternalChapterLink = entity.RelatedEntitiesInMaternalChapter?.Any() == true,
+                    HasPerinatalChapterLink = entity.RelatedEntitiesInPerinatalChapter?.Any() == true,
+                    IndexTerms = entity.IndexTerm.Select(t => t.Label?.Value).Where(t => !string.IsNullOrWhiteSpace(t)).ToList(),
+                    Url = entity.Id,
+                    Description = entity.Definition?.Value,
+                    LongDescription = entity.LongDefinition?.Value,
+                    Score = 1.00
+                }
             ];
         }
         catch (ApiException apiEx)
