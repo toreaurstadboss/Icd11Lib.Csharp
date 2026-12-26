@@ -59,7 +59,7 @@ public class Icd11ApiClient
                 {
                     Id = chapterEntity.Id,
                     Code = chapterEntity.Code,
-                    Title = chapterEntity?.Title?.Value,
+                    Title = $"Chapter {GetIcd11ChapterNum(chapterEntity.Code)}: {chapterEntity.Title?.Value}",
                     Kind = "Chapter",
                     HasChildren = chapterEntity?.Child?.Any() == true
                 };
@@ -129,7 +129,6 @@ public class Icd11ApiClient
         return node;
     }
 
-
     public async Task<SearchResultItem[]?> Lookup(string query, string? title = null)
     {
         try
@@ -177,7 +176,7 @@ public class Icd11ApiClient
             {
                 Id = codeInfo.Code,
                 Title = entity.Title.Value,
-                Chapter = GetIcd11Chapter(codeInfo.Code),
+                Chapter = Icd11ApiClient.GetIcd11ChapterCode(codeInfo.Code),
                 ChapterTitle = GetIcd11ChapterName(codeInfo.Code),
                 HasMaternalChapterLink = entity.RelatedEntitiesInMaternalChapter?.Any() == true,
                 HasPerinatalChapterLink = entity.RelatedEntitiesInPerinatalChapter?.Any() == true,
@@ -309,7 +308,7 @@ public class Icd11ApiClient
     ///         https://icd.who.int/browse/2026-01/mms/en</remarks>
     private static string GetIcd11ChapterName(string icd11Code)
     {
-        var chapterCode = GetIcd11Chapter(icd11Code);
+        var chapterCode = GetIcd11ChapterCode(icd11Code);
         if (_icd11Chapters.TryGetValue(chapterCode, out var chapterName))
         {
             return chapterName;
@@ -325,7 +324,7 @@ public class Icd11ApiClient
     /// </summary>
     /// <param name="icd11Code"></param>
     /// <returns>Icd-11 chapter if retrieved from icd11Code</returns>
-    private static string GetIcd11Chapter(string icd11Code)
+    private static string GetIcd11ChapterCode(string icd11Code)
     {
         if (string.IsNullOrWhiteSpace(icd11Code))
         {
@@ -364,6 +363,22 @@ public class Icd11ApiClient
         return numericPrefix.PadLeft(2, '0');
     }
 
+    private string? GetIcd11ChapterNum(string num)
+    {
+        if (int.TryParse(num, out int chapterNum) && chapterNum >= 1 && chapterNum <= 26)
+        {
+            return chapterNum switch
+            {
+                >= 10 and <= 26 => ((char)('A' + (chapterNum - 10))).ToString(),
+                _ => chapterNum.ToString("00")
+            };
+        }
+        if (num == "V" || num == "X")
+        {
+            return num.ToUpper();
+        }
+        return null;    
+    }
 
 
     private static Dictionary<string, string> _icd11Chapters = new Dictionary<string, string>{
