@@ -22,6 +22,8 @@
 
         public string? ChapterTitle { get; set; }
 
+        public string? CodingNote { get; set; }
+
         public List<string> Inclusions { get; set; } = new List<string>();
 
         public List<string> Exclusions { get; set; } = new List<string>();

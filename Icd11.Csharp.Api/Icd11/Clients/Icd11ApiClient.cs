@@ -188,6 +188,7 @@ public class Icd11ApiClient
                     Exclusions = entity.Exclusion?.Select(exclusion => exclusion.Label.Value).ToList() ?? [],
                     Inclusions = entity.Inclusion?.Select(inclusions => inclusions.Label.Value).ToList() ?? [],
                     Url = entity.BrowserUrl,
+                    CodingNote = entity.CodingNote?.Value,
                     ClassKind = entity.ClassKind,
                     Description = entity.Definition?.Value,
                     LongDescription = entity.LongDefinition?.Value,
@@ -300,9 +301,12 @@ public class Icd11ApiClient
             Id = c.TheCode,
             Title = c.Title,
             Chapter = c.Chapter,
-            ChapterTitle = GetIcd11ChapterName(c.TheCode),           
+            ChapterTitle = GetIcd11ChapterName(c.TheCode),   
             HasMaternalChapterLink = c.HasMaternalChapterLink,
             HasPerinatalChapterLink = c.HasPerinatalChapterLink,
+            HasMandatoryPostCoordination = c.PostcoordinationAvailability == PostcoordinationAvailabilityEnum._2,
+            HasOptionalPostCoordination = c.PostcoordinationAvailability == PostcoordinationAvailabilityEnum._1,
+            CodingNote = c.HasCodingNote ? "Coding note available" : null,           
             Url = c.Id,
             Score = c.Score
         })

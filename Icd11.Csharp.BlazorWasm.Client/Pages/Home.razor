@@ -83,7 +83,7 @@
                     <table class="table table-hover mb-0">
                         <thead>
                             <tr>
-                                <th>Confidence match</th>
+                                <th>Score</th>
                                 <th>Chapter</th>
                                 <th>Code</th>
                                 <th>Title</th>
@@ -114,6 +114,10 @@
                                         @if (item.HasPerinatalChapterLink)
                                         {
                                             <span class="badge text-bg-secondary ms-2 small" title="Related category in perinatal chapter">K</span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.CodingNote))
+                                        {
+                                            <span class="badge text-bg-success ms-2 small" title="Coding note">☰</span>
                                         }
 
                                     </td>
@@ -168,28 +172,50 @@
                         Selected item details
                     </div>
                     <div class="card-body">
-                        <h5 class="card-title">Chapter @SelectedDetail.Chapter @SelectedDetail.ChapterTitle ➡️  @((MarkupString)SelectedResult.Title!)</h5>
+                        <h5 class="card-title"></h5>
                         <div class="card-text">
                        
-                            <p class="text-muted">
-                                Chapter @SelectedDetail.Chapter:
-                                @SelectedDetail.ChapterTitle
+                            <p>
+                                @if (SelectedDetail.HasMandatoryPostCoordination)
+                                {
+                                    <span class="badge text-bg-danger ms-2 small" title="Mandatory postcoordination required">+</span>
+                                }
+                                @if (SelectedDetail.HasOptionalPostCoordination && !SelectedDetail.HasMandatoryPostCoordination)
+                                {
+                                    <span class="badge text-bg-light ms-2 small" title="Postcoordination is available">+</span>
+                                }
                                 @if (SelectedDetail.HasMaternalChapterLink)
                                 {
                                     <span class="badge text-bg-warning ms-2" title="Related category in maternal chapter">J</span>
                                 }
+                                @if (SelectedDetail.HasPerinatalChapterLink)
+                                {
+                                    <span class="badge text-bg-secondary ms-2" title="Related category in perinatal chapter">K</span>
+                                }                              
+                                @if (!string.IsNullOrWhiteSpace(SelectedDetail.CodingNote))
+                                {
+                                    <span class="badge text-bg-success ms-2 small" title="Coding note">☰</span>
+                                }                               
+                                
                             </p>
 
-                            <h4>
-                                @SelectedDetail.Title <span class="text-muted small">(@SelectedDetail.ClassKind)</span>
-                            </h4>                           
+                            <h5 class="text-capitalize">
+                                @SelectedDetail.Id @SelectedDetail.Title 
+                                @* <span class="text-muted small">(@SelectedDetail.ClassKind)</span> *@
+                            </h5>                           
 
                             @if (!string.IsNullOrWhiteSpace(SelectedDetail.FullySpecifiedName))
                             {
                                 <h5>Fully Specified Name</h5>
                                 <p>@SelectedDetail.FullySpecifiedName</p>
                             }
-                            
+
+                            @if (!string.IsNullOrWhiteSpace(SelectedDetail.CodingNote))
+                            {
+                                <h5>Coding note</h5>
+                                <p>@SelectedDetail.CodingNote</p>
+                            }
+
                             @if (!string.IsNullOrWhiteSpace(SelectedDetail.Description))
                             {
                                 <h5>Description</h5>
@@ -211,7 +237,7 @@
                                                 Inclusions
                                             </button>
                                         </h2>
-                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="inclusionsHeader" data-bs-parent="#inclusionsAccordion">
+                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="inclusionsHeader" aria-expanded="false" data-bs-parent="#inclusionsAccordion">
                                             <div class="accordion-body">
                                                 <ol>
                                                     @foreach (var inclusion in SelectedDetail.Inclusions)
@@ -234,7 +260,7 @@
                                                 Exclusions from above all
                                             </button>
                                         </h2>
-                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="exclusionsHeader" data-bs-parent="#exclusionsAccordion">
+                                        <div id="collapseInclusionOne" class="accordion-collapse collapse show" aria-labelledby="exclusionsHeader" aria-expanded="false" data-bs-parent="#exclusionsAccordion">
                                             <div class="accordion-body">
                                                 <ol>
                                                     @foreach (var exclusions in SelectedDetail.Exclusions)

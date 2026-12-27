@@ -59,6 +59,9 @@ namespace Icd11.Csharp.BlazorWasm.Client.Icd11.Models
         [JsonPropertyName("classKind")]
         public string? ClassKind { get; set; }
 
+        [JsonPropertyName("codingnote")]
+        public string? CodingNote { get; set; }
+
     }
 
 }
