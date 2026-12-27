@@ -50,6 +50,12 @@ namespace Icd11.Csharp.BlazorWasm.Client.Icd11.Models
         [JsonPropertyName("fullySpecifiedName")]
         public string? FullySpecifiedName { get; set; }
 
+        [JsonPropertyName("hasOptionalPostCoordination")]
+        public bool HasOptionalPostCoordination { get; set; }
+
+        [JsonPropertyName("hasMandatoryPostCoordination")]
+        public bool HasMandatoryPostCoordination { get; set; }
+
     }
 
 }

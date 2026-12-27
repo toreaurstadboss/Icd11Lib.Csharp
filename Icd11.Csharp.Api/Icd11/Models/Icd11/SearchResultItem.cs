@@ -30,6 +30,10 @@
 
         public bool HasPerinatalChapterLink { get; set; }
 
+        public bool HasOptionalPostCoordination { get; set; }
+
+        public bool HasMandatoryPostCoordination { get; set; }
+
         public double Score { get; set; }
 
     }

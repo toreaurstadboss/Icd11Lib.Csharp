@@ -187,6 +187,8 @@ public class Icd11ApiClient
                     Url = entity.Id,
                     Description = entity.Definition?.Value,
                     LongDescription = entity.LongDefinition?.Value,
+                    HasOptionalPostCoordination = entity.PostcoordinationScale?.Any(scale => scale.RequiredPostcoordination?.ToLower() != "true") == true,
+                    HasMandatoryPostCoordination = entity.PostcoordinationScale?.Any(scale => scale.RequiredPostcoordination?.ToLower() == "true") == true,
                     Score = 1.00
                 }
             ];
