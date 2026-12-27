@@ -45,6 +45,10 @@
                 {
                     <span class="text-body-secondary ms-1">@_node.Title</span>
                 }
+                @if (!string.IsNullOrWhiteSpace(_node.CodeRange))
+                {
+                    <span class="text-muted small fst-italic">@_node.CodeRange</span>
+                }
             </span>
         }
         else

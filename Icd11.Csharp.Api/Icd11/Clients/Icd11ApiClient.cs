@@ -60,9 +60,10 @@ public class Icd11ApiClient
                     Id = chapterEntity.Id,
                     Code = chapterEntity.Code,
                     Title = $"Chapter {GetIcd11ChapterNum(chapterEntity.Code)}: {chapterEntity.Title?.Value}",
+                    CodeRange = chapterEntity.CodeRange,
                     Kind = "Chapter",
                     HasChildren = chapterEntity?.Child?.Any() == true
-                };
+                };            
                 node.Children.Add(subnode);
             }
         }
@@ -80,7 +81,8 @@ public class Icd11ApiClient
         {
             node.Id = entity.Id;
             node.Code = entity.Code;
-            node.Title = entity.Title?.Value;
+            node.Title = !string.IsNullOrEmpty(entity.Code) ? $"Chapter {GetIcd11ChapterNum(entity.Code)}: {entity.Title?.Value}" : entity.Title?.Value;
+            node.CodeRange += entity.CodeRange;
             node.Kind = entity.ClassKind;
             node.BrowserUrl = entity.BrowserUrl;
 
@@ -102,6 +104,7 @@ public class Icd11ApiClient
                         {
                             Id = subnodeEntity.Id,
                             Code = subnodeEntity.Code,
+                            CodeRange = subnodeEntity.CodeRange,
                             Title = !string.IsNullOrEmpty(subnodeEntity.Code) ? $"{GetIcd11ChapterNum(subnodeEntity.Code)}: {subnodeEntity.Title?.Value}" : subnodeEntity.Title?.Value,
                             Kind = subnodeEntity.ClassKind,
                             BrowserUrl = subnodeEntity.BrowserUrl,
