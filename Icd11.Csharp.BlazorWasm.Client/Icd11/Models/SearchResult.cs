@@ -56,6 +56,9 @@ namespace Icd11.Csharp.BlazorWasm.Client.Icd11.Models
         [JsonPropertyName("hasMandatoryPostCoordination")]
         public bool HasMandatoryPostCoordination { get; set; }
 
+        [JsonPropertyName("classKind")]
+        public string? ClassKind { get; set; }
+
     }
 
 }

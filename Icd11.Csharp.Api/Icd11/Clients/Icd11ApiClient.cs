@@ -102,7 +102,7 @@ public class Icd11ApiClient
                         {
                             Id = subnodeEntity.Id,
                             Code = subnodeEntity.Code,
-                            Title = subnodeEntity.Title?.Value,
+                            Title = !string.IsNullOrEmpty(subnodeEntity.Code) ? $"{GetIcd11ChapterNum(subnodeEntity.Code)}: {subnodeEntity.Title?.Value}" : subnodeEntity.Title?.Value,
                             Kind = subnodeEntity.ClassKind,
                             BrowserUrl = subnodeEntity.BrowserUrl,
                             HasChildren = subnodeEntity.Child?.Any() == true
@@ -184,7 +184,8 @@ public class Icd11ApiClient
                     IndexTerms = entity.IndexTerm?.Select(indexTerm => indexTerm.Label.Value).ToList() ?? [],
                     Exclusions = entity.Exclusion?.Select(exclusion => exclusion.Label.Value).ToList() ?? [],
                     Inclusions = entity.Inclusion?.Select(inclusions => inclusions.Label.Value).ToList() ?? [],
-                    Url = entity.Id,
+                    Url = entity.BrowserUrl,
+                    ClassKind = entity.ClassKind,
                     Description = entity.Definition?.Value,
                     LongDescription = entity.LongDefinition?.Value,
                     HasOptionalPostCoordination = entity.PostcoordinationScale?.Any(scale => scale.RequiredPostcoordination?.ToLower() != "true") == true,
@@ -344,11 +345,12 @@ public class Icd11ApiClient
         }
 
         // Determine the chapter based on the first character of the ICD-11 code
+        // Note that chapter 'I' and 'O' are skipped to avoid confusion with '0' and '1', so ICD-11 does not have these two chapters!
         // The chapter is determined by the first character of the ICD-11 code, which can be a letter or a digit. The mapping is as follows:
         // First character 0-10 : Chapter 01-10
         // First character 'A'-'H' : Chapter 10-17
-        // First character 'J'-'N' : Chapter 18-22
-        // First character 'P'-'S' : Chapter 23-26  
+        // First character 'J'-'N' : Chapter 18-22 (chapter 'I' skipped!)
+        // First character 'P'-'S' : Chapter 23-26 (chapter 'O' skipped!)
 
         var letterChapter = firstCharacter switch
         {
@@ -357,8 +359,6 @@ public class Icd11ApiClient
             >= 'P' and <= 'S' => firstCharacter - 'A' + 8,
             _ => 0
         };
-
-
 
         if (letterChapter > 0)
         {
@@ -375,7 +375,9 @@ public class Icd11ApiClient
         {
             return chapterNum switch
             {
-                >= 10 and <= 26 => ((char)('A' + (chapterNum - 10))).ToString(),
+                >= 10 and <= 17 => ((char)('A' + (chapterNum - 10))).ToString(),
+                >= 18 and <= 22 => ((char)('A' + (chapterNum - 9))).ToString(),
+                >= 23 and <= 26 => ((char)('A' + (chapterNum - 8))).ToString(),
                 _ => chapterNum.ToString("00")
             };
         }
@@ -383,9 +385,8 @@ public class Icd11ApiClient
         {
             return num.ToUpper();
         }
-        return null;    
+        return null;
     }
-
 
     private static Dictionary<string, string> _icd11Chapters = new Dictionary<string, string>{
         { "01", "Certain infectious or parasitic diseases" },

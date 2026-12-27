@@ -34,6 +34,8 @@
 
         public bool HasMandatoryPostCoordination { get; set; }
 
+        public string? ClassKind { get; set; }
+
         public double Score { get; set; }
 
     }
