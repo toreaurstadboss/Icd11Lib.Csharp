@@ -40,21 +40,4 @@
 		<Delete Files="$(WhoIcd11ClientOutputDirectory)\$(WhoIcd11ClientClassName).cs"></Delete>
 	</Target>
 
-	<!--<PropertyGroup>
-		<PetOpenApiSpecLocation>petshop-openapi-spec.json</PetOpenApiSpecLocation>
-		<PetClientClassName>PetShopRestClient</PetClientClassName>
-		<PetClientNamespace>PetShopRestClient</PetClientNamespace>
-		<PetClientOutputDirectory>PetShopRestClient</PetClientOutputDirectory>
-	</PropertyGroup>-->
-	
-
-	<!--<Target Name="generatePetClient" BeforeTargets="CoreCompile" Inputs="$(PetOpenApiSpecLocation)" Outputs="$(PetClientOutputDirectory)\$(PetClientClassName).cs">
-		<Exec Command="$(NSwagExe) openapi2csclient /input:$(PetOpenApiSpecLocation)  /classname:$(PetClientClassName) /namespace:$(PetClientNamespace) /output:$(PetClientOutputDirectory)\$(PetClientClassName).cs" ConsoleToMSBuild="true">
-			<Output TaskParameter="ConsoleOutput" PropertyName="OutputOfExec" />
-		</Exec>
-	</Target>
-	<Target Name="forceReGenerationOnRebuild" AfterTargets="CoreClean">
-		<Delete Files="$(PetClientOutputDirectory)\$(PetClientClassName).cs"></Delete>
-	</Target>-->
-
 </Project>
